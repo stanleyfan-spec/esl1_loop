@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1239,7 +1240,7 @@
         ]
       },
       {
-        // Level 5: 2-HP Stone Golem Boss! (Repeat 4 [Right, Up] + Right + Attack x2 + Up)
+        // Level 5: 2-HP Stone Golem Boss
         par: 7,
         monsterType: "golem",
         start: { x: 0, y: 5 },
@@ -1319,7 +1320,7 @@
         ]
       },
       {
-        // Level 10: 2-HP Cactus Kings! (Repeat 2 [Right, Right, Attack, Attack] + Right)
+        // Level 10: 2-HP Cactus Kings
         par: 6,
         monsterType: "cactus",
         start: { x: 0, y: 3 },
@@ -1383,7 +1384,7 @@
         ]
       },
       {
-        // Level 14: Tough 2-HP Yetis along bottom row!
+        // Level 14: Tough 2-HP Yetis
         par: 10,
         monsterType: "yeti",
         start: { x: 1, y: 0 },
@@ -1403,7 +1404,7 @@
         ]
       },
       {
-        // Level 15: Grand Finale with 3-HP Boss Flame Dragon at (4,5)!
+        // Level 15: Grand Finale with 3-HP Boss Flame Dragon
         par: 12,
         monsterType: "dragon",
         start: { x: 0, y: 0 },
@@ -2461,10 +2462,61 @@
     }
 
     // ==========================================
-    // 8. Shared Canvas Art (Monsters, Hero Skins, Butterflies, Confetti)
+    // 8. Shared Canvas Art (Monsters, Crisp Red Vector Hearts, Hero Skins)
     // ==========================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
+
+    function drawVectorHeart(c, x, y, size, filled) {
+      c.save();
+      c.translate(x, y - size * 0.58);
+      c.beginPath();
+      const topCurve = size * 0.3;
+      c.moveTo(0, topCurve);
+      c.bezierCurveTo(0, 0, -size, 0, -size, topCurve);
+      c.bezierCurveTo(-size, size * 0.65, 0, size * 0.95, 0, size * 1.15);
+      c.bezierCurveTo(0, size * 0.95, size, size * 0.65, size, topCurve);
+      c.bezierCurveTo(size, 0, 0, 0, 0, topCurve);
+      c.closePath();
+
+      c.fillStyle = filled ? "#ff1744" : "#cbd5e1";
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = filled ? "#991b1b" : "#64748b";
+      c.stroke();
+
+      if (filled) {
+        c.fillStyle = "rgba(255, 255, 255, 0.78)";
+        c.beginPath();
+        c.arc(-size * 0.42, topCurve + size * 0.08, size * 0.16, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+    }
+
+    function drawBossHeartBadge(c, cx, cy, cell, hp, maxHp) {
+      const heartSize = cell * 0.088;
+      const gap = cell * 0.215;
+      const pillW = maxHp * gap + cell * 0.09;
+      const pillH = cell * 0.24;
+      const badgeY = Math.max(15, cy);
+
+      // High-contrast white pill behind bright red hearts
+      c.save();
+      c.fillStyle = "rgba(255, 255, 255, 0.95)";
+      c.strokeStyle = "#1e293b";
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.roundRect(cx - pillW / 2, badgeY - pillH / 2, pillW, pillH, pillH / 2);
+      c.fill();
+      c.stroke();
+
+      const startX = cx - ((maxHp - 1) * gap) / 2;
+      for (let i = 0; i < maxHp; i++) {
+        drawVectorHeart(c, startX + i * gap, badgeY, heartSize, i < hp);
+      }
+      c.restore();
+    }
 
     function drawMonsterEyes(c, ox, oy, cell, pupilColor) {
       c.fillStyle = "#ffffff";
@@ -2883,13 +2935,9 @@
 
       drawMonsterShape(ctx, m.type, cx, cy, cell, t, scale, m.hurtTimer > 0);
 
-      // Draw HP hearts above Multi-HP Boss Monsters
+      // Draw crisp bright RED vector hearts inside a white badge above Multi-HP Bosses
       if (m.maxHp > 1) {
-        ctx.font = `${Math.floor(cell * 0.2)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const heartsStr = "❤️".repeat(m.hp) + "🤍".repeat(Math.max(0, m.maxHp - m.hp));
-        ctx.fillText(heartsStr, cx, cy - cell * 0.38 * scale);
+        drawBossHeartBadge(ctx, cx, cy - cell * 0.44 * scale, cell, m.hp, m.maxHp);
       }
 
       if (m.attackTimer > 0) {
@@ -2922,19 +2970,16 @@
       }
 
       if (skinId === "fox") {
-        // Fluffy Tail
         c.fillStyle = "#ea580c";
         c.beginPath();
         c.ellipse(-cell * 0.2, cell * 0.14, cell * 0.14, cell * 0.08, -0.5, 0, Math.PI * 2);
         c.fill();
-        // Green Scarf & Orange Body
         c.fillStyle = hurtTimer > 0 ? "#ef4444" : "#f97316";
         c.beginPath();
         c.roundRect(-cell * 0.17, cell * 0.02, cell * 0.34, cell * 0.26, cell * 0.08);
         c.fill();
         c.fillStyle = "#16a34a";
         c.fillRect(-cell * 0.17, cell * 0.02, cell * 0.34, cell * 0.07);
-        // Fox Ears
         c.fillStyle = "#ea580c";
         c.beginPath();
         c.moveTo(-cell * 0.18, -cell * 0.16);
@@ -2946,7 +2991,6 @@
         c.lineTo(cell * 0.22, -cell * 0.36);
         c.lineTo(cell * 0.05, -cell * 0.22);
         c.fill();
-        // Head & White Cheeks
         c.fillStyle = "#fb923c";
         c.beginPath();
         c.arc(0, -cell * 0.08, cell * 0.2, 0, Math.PI * 2);
@@ -2956,7 +3000,6 @@
         c.ellipse(0, -cell * 0.01, cell * 0.16, cell * 0.1, 0, 0, Math.PI);
         c.fill();
       } else if (skinId === "witch") {
-        // Purple Cape Body
         c.fillStyle = hurtTimer > 0 ? "#ef4444" : "#7e22ce";
         c.beginPath();
         c.moveTo(-cell * 0.22, cell * 0.28);
@@ -2965,12 +3008,10 @@
         c.lineTo(cell * 0.22, cell * 0.28);
         c.closePath();
         c.fill();
-        // Face
         c.fillStyle = "#fed7aa";
         c.beginPath();
         c.arc(0, -cell * 0.08, cell * 0.19, 0, Math.PI * 2);
         c.fill();
-        // Witch Hat
         c.fillStyle = "#581c87";
         c.beginPath();
         c.ellipse(0, -cell * 0.2, cell * 0.28, cell * 0.07, 0, 0, Math.PI * 2);
@@ -2984,7 +3025,6 @@
         c.fillStyle = "#facc15";
         c.fillRect(-cell * 0.12, -cell * 0.23, cell * 0.24, cell * 0.04);
       } else if (skinId === "robot") {
-        // Antenna
         c.strokeStyle = "#64748b";
         c.lineWidth = Math.max(2, cell * 0.04);
         c.beginPath();
@@ -2995,23 +3035,19 @@
         c.beginPath();
         c.arc(0, -cell * 0.36, cell * 0.055, 0, Math.PI * 2);
         c.fill();
-        // Metal Body
         c.fillStyle = hurtTimer > 0 ? "#ef4444" : "#38bdf8";
         c.beginPath();
         c.roundRect(-cell * 0.18, cell * 0.02, cell * 0.36, cell * 0.26, cell * 0.07);
         c.fill();
-        // Metal Head
         c.fillStyle = "#cbd5e1";
         c.beginPath();
         c.roundRect(-cell * 0.2, -cell * 0.25, cell * 0.4, cell * 0.28, cell * 0.08);
         c.fill();
-        // Visor
         c.fillStyle = "#0f172a";
         c.beginPath();
         c.roundRect(-cell * 0.15, -cell * 0.17, cell * 0.3, cell * 0.12, cell * 0.05);
         c.fill();
       } else {
-        // Default Explorer
         c.fillStyle = hurtTimer > 0 ? "#ef4444" : "#16a34a";
         c.beginPath();
         c.roundRect(-cell * 0.18, cell * 0.02, cell * 0.36, cell * 0.26, cell * 0.08);
@@ -3020,7 +3056,6 @@
         c.beginPath();
         c.arc(0, -cell * 0.08, cell * 0.2, 0, Math.PI * 2);
         c.fill();
-        // Safari Hat
         c.fillStyle = "#d97706";
         c.beginPath();
         c.ellipse(0, -cell * 0.2, cell * 0.28, cell * 0.08, 0, 0, Math.PI * 2);
@@ -3031,7 +3066,6 @@
         c.fill();
       }
 
-      // Eyes (or visor glow for robot)
       if (hurtTimer > 0) {
         c.strokeStyle = "#dc2626";
         c.lineWidth = Math.max(2, cell * 0.03);
@@ -3059,12 +3093,10 @@
         c.fill();
       }
 
-      // Weapon by Skin
       c.save();
       c.translate(cell * 0.22, cell * 0.05);
       c.rotate(slashTimer > 0 ? slashTimer * Math.PI * 2 : 0.4);
       if (skinId === "witch") {
-        // Magic Wand
         c.fillStyle = "#78350f";
         c.fillRect(-2, -cell * 0.2, 4, cell * 0.22);
         c.fillStyle = "#facc15";
@@ -3072,13 +3104,11 @@
         c.arc(0, -cell * 0.22, cell * 0.06, 0, Math.PI * 2);
         c.fill();
       } else if (skinId === "robot") {
-        // Cyan Laser Blade
         c.fillStyle = "#22d3ee";
         c.fillRect(-3, -cell * 0.24, 6, cell * 0.24);
         c.fillStyle = "#475569";
         c.fillRect(-6, -4, 12, 6);
       } else if (skinId === "fox") {
-        // Jungle Leaf Dagger
         c.fillStyle = "#fde047";
         c.beginPath();
         c.moveTo(0, -cell * 0.22);
@@ -3087,7 +3117,6 @@
         c.closePath();
         c.fill();
       } else {
-        // Explorer Sword
         c.fillStyle = "#e2e8f0";
         c.fillRect(-3, -cell * 0.22, 6, cell * 0.22);
         c.fillStyle = "#b45309";
@@ -3116,7 +3145,7 @@
       if (h.bonkTimer > 0) h.bonkTimer = Math.max(0, h.bonkTimer - 0.05);
       if (h.hurtTimer > 0) h.hurtTimer = Math.max(0, h.hurtTimer - 0.032);
 
-      // 1. Grass Checkerboard + Tiny Swaying Flowers
+      // 1. Grass Checkerboard + Swaying Flowers
       for (let y = 0; y < GRID_SIZE; y++) {
         for (let x = 0; x < GRID_SIZE; x++) {
           ctx.fillStyle = (x + y) % 2 === 0 ? "#80ed99" : "#57cc99";
