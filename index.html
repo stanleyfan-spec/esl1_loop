@@ -38,25 +38,25 @@
     /* Top Navigation Bar (Compact for 1366x768) */
     .top-bar {
       width: 100%;
-      max-width: 1300px;
+      max-width: 1320px;
       background: rgba(255, 255, 255, 0.96);
       border-radius: 16px;
-      padding: 6px 16px;
+      padding: 6px 14px;
       margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
       border: 3px solid #74c69d;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 20px;
+      gap: 6px;
+      font-size: 19px;
       font-weight: 900;
       color: #1b4332;
       letter-spacing: -0.3px;
@@ -65,19 +65,19 @@
 
     .level-pills {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
       justify-content: center;
     }
 
     .level-pill {
       position: relative;
-      width: 38px;
+      width: 36px;
       height: 38px;
       border-radius: 10px;
       border: 2.5px solid #cbd5e1;
       background: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       color: #475569;
       cursor: pointer;
@@ -113,23 +113,42 @@
 
     .top-controls {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
+      align-items: center;
     }
 
     .icon-toggle {
-      width: 38px;
       height: 38px;
+      min-width: 38px;
+      padding: 0 8px;
       border-radius: 10px;
       border: none;
       background: #e2e8f0;
-      font-size: 19px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #334155;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       box-shadow: 0 3px 0 #94a3b8;
       transition: transform 0.1s;
+    }
+
+    .icon-toggle.gold-btn {
+      background: #fef3c7;
+      color: #92400e;
+      box-shadow: 0 3px 0 #f59e0b;
+      font-size: 15px;
+    }
+
+    .icon-toggle.book-btn {
+      background: #ede9fe;
+      color: #5b21b6;
+      box-shadow: 0 3px 0 #8b5cf6;
+      font-size: 15px;
     }
 
     .icon-toggle:active {
@@ -140,7 +159,7 @@
     /* Main Split Layout */
     .main-container {
       width: 100%;
-      max-width: 1300px;
+      max-width: 1320px;
       display: grid;
       grid-template-columns: auto 1fr;
       gap: 16px;
@@ -391,7 +410,6 @@
       min-height: 100%;
     }
 
-    /* Free-Positioned Block Stack */
     .block-stack {
       position: absolute;
       display: flex;
@@ -400,9 +418,7 @@
       gap: 2px;
     }
 
-    .block-stack.unattached {
-      opacity: 0.72;
-    }
+    .block-stack.unattached { opacity: 0.72; }
 
     .block-stack.dragging {
       opacity: 0.95;
@@ -423,7 +439,7 @@
       display: none;
     }
 
-    /* Responsive fallback for narrow screens / tablets */
+    /* Responsive fallback */
     @media (max-width: 960px) {
       .main-container {
         grid-template-columns: 1fr;
@@ -440,9 +456,7 @@
         max-width: 440px;
         height: auto;
       }
-      .coding-panel {
-        height: 520px;
-      }
+      .coding-panel { height: 520px; }
     }
 
     @media (max-width: 600px) {
@@ -455,9 +469,7 @@
         flex-wrap: wrap;
         justify-content: center;
       }
-      .workspace {
-        min-height: 360px;
-      }
+      .workspace { min-height: 360px; }
     }
 
     /* Top Cap Block: when run */
@@ -495,7 +507,6 @@
       font-size: 13px;
     }
 
-    /* Interlocking Puzzle Tab & Notch */
     .when-run-block::after,
     .prog-block::after,
     .repeat-header::after,
@@ -525,7 +536,6 @@
       pointer-events: none;
     }
 
-    /* Command Block */
     .prog-block {
       width: 140px;
       height: 48px;
@@ -676,7 +686,7 @@
       position: relative;
     }
 
-    /* Win Modal */
+    /* Modals (Win, Sticker Book, Skin Shop) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -692,27 +702,64 @@
 
     .modal-card {
       background: #ffffff;
-      border-radius: 32px;
-      padding: 32px 44px;
+      border-radius: 28px;
+      padding: 26px 34px;
       text-align: center;
-      border: 8px solid #fbbf24;
+      border: 7px solid #fbbf24;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      max-width: 90vw;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-width: 92vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
     }
 
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-close:hover { background: #cbd5e1; }
+
     .modal-title {
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 900;
       color: #15803d;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     .modal-stars {
-      font-size: 64px;
-      margin: 8px 0 20px;
+      font-size: 56px;
+      margin: 8px 0 14px;
       letter-spacing: 8px;
     }
+
+    .unlock-banner {
+      background: #ede9fe;
+      border: 2px solid #8b5cf6;
+      border-radius: 14px;
+      padding: 8px 16px;
+      margin-bottom: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #5b21b6;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .unlock-banner.show { display: flex; }
 
     .modal-buttons {
       display: flex;
@@ -722,10 +769,10 @@
 
     .modal-btn {
       width: 110px;
-      height: 70px;
+      height: 66px;
       border: none;
-      border-radius: 20px;
-      font-size: 34px;
+      border-radius: 18px;
+      font-size: 32px;
       cursor: pointer;
       color: white;
       display: flex;
@@ -735,17 +782,118 @@
 
     .modal-btn.replay {
       background: var(--yellow-btn);
-      box-shadow: 0 6px 0 var(--yellow-shadow);
+      box-shadow: 0 5px 0 var(--yellow-shadow);
     }
 
     .modal-btn.next {
       background: var(--green-btn);
-      box-shadow: 0 6px 0 var(--green-shadow);
+      box-shadow: 0 5px 0 var(--green-shadow);
     }
 
     .modal-btn:active {
-      transform: translateY(4px);
+      transform: translateY(3px);
       box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    /* Sticker Book Grid */
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .sticker-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .sticker-card {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 116px;
+    }
+
+    .sticker-card.unlocked {
+      background: #f0fdf4;
+      border-color: #4ade80;
+    }
+
+    .sticker-card.locked canvas {
+      filter: brightness(0) opacity(0.22);
+    }
+
+    .sticker-name {
+      font-size: 12px;
+      font-weight: 900;
+      color: #334155;
+    }
+
+    .sticker-meta {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    /* Hero Skins Grid */
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .skin-card {
+      background: #f8fafc;
+      border: 4px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      min-width: 170px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .skin-card:hover { transform: translateY(-2px); }
+
+    .skin-card.equipped {
+      background: #fef9c3;
+      border-color: #eab308;
+      box-shadow: 0 6px 14px rgba(234, 179, 8, 0.28);
+    }
+
+    .skin-card.locked {
+      opacity: 0.72;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
+
+    .skin-name {
+      font-size: 17px;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .skin-badge {
+      font-size: 14px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .skin-card.equipped .skin-badge {
+      background: #22c55e;
+      color: white;
     }
 
     /* Toast Notification */
@@ -797,6 +945,14 @@
     </div>
     <div class="level-pills" id="levelPills"></div>
     <div class="top-controls">
+      <button class="icon-toggle gold-btn" id="skinBtn" title="Hero Skins">
+        <span id="skinIconPreview">🤠</span>
+        <span id="totalStarsBadge">⭐0</span>
+      </button>
+      <button class="icon-toggle book-btn" id="bookBtn" title="Monster Stickers">
+        <span>📖</span>
+        <span id="stickerCountBadge">0/15</span>
+      </button>
       <button class="icon-toggle" id="speedBtn" title="Toggle Speed">🐢</button>
       <button class="icon-toggle" id="soundBtn" title="Toggle Sound">🔊</button>
     </div>
@@ -896,13 +1052,32 @@
   <!-- Win Modal -->
   <div class="modal-overlay" id="winModal">
     <div class="modal-card">
-      <div style="font-size: 64px;">🏆</div>
+      <div style="font-size: 60px;">🏆</div>
       <div class="modal-title" id="winTitle">Great Job!</div>
       <div class="modal-stars" id="winStars">⭐⭐⭐</div>
+      <div class="unlock-banner" id="unlockBanner"></div>
       <div class="modal-buttons">
         <button class="modal-btn replay" id="modalReplayBtn" title="Replay">🔄</button>
         <button class="modal-btn next" id="modalNextBtn" title="Next Level">➡️</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Monster Sticker Book Modal -->
+  <div class="modal-overlay" id="bookModal">
+    <div class="modal-card" style="border-color: #8b5cf6;">
+      <button class="modal-close" id="closeBookBtn">✕</button>
+      <div class="modal-title" style="color: #5b21b6;">📖 Monster Stickers</div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- Hero Skins Modal -->
+  <div class="modal-overlay" id="skinModal">
+    <div class="modal-card" style="border-color: #f59e0b;">
+      <button class="modal-close" id="closeSkinBtn">✕</button>
+      <div class="modal-title" style="color: #b45309;" id="skinModalTitle">🤠 Choose Hero</div>
+      <div class="skin-grid" id="skinGrid"></div>
     </div>
   </div>
 
@@ -948,6 +1123,7 @@
       trash() { this.playTone(260, "sine", 0.12, 0.14, 140); },
       step() { this.playTone(300, "triangle", 0.09, 0.14, 380); },
       slash() { this.playTone(620, "sawtooth", 0.14, 0.1, 180); },
+      hitArmor() { this.playTone(380, "square", 0.1, 0.12, 260); },
       hitMonster() {
         this.playTone(220, "square", 0.12, 0.14, 90);
         setTimeout(() => this.playTone(440, "sine", 0.12, 0.12, 660), 70);
@@ -971,8 +1147,33 @@
     };
 
     // ==========================================
-    // 2. 15 Progressive Levels (15 Unique Monsters)
+    // 2. Monster Catalog, Hero Skins & 15 Levels
     // ==========================================
+    const MONSTER_NAMES = {
+      slime: "Moss Slime",
+      imp: "Horned Imp",
+      spider: "Jungle Spider",
+      crab: "Jungle Crab",
+      golem: "Stone Golem",
+      mushroom: "Poison Shroom",
+      bat: "Shadow Bat",
+      snake: "Jungle Viper",
+      beetle: "Rhino Beetle",
+      cactus: "Cactus King",
+      ghost: "Temple Ghost",
+      croc: "Swamp Croc",
+      scorp: "Gold Scorp",
+      yeti: "Jungle Yeti",
+      dragon: "Flame Dragon"
+    };
+
+    const SKINS = [
+      { id: "explorer", name: "Explorer", icon: "🤠", reqStars: 0 },
+      { id: "fox", name: "Jungle Fox", icon: "🦊", reqStars: 6 },
+      { id: "witch", name: "Forest Witch", icon: "🧙", reqStars: 15 },
+      { id: "robot", name: "Jungle Bot", icon: "🤖", reqStars: 27 }
+    ];
+
     const GRID_SIZE = 6;
     const LEVELS = [
       {
@@ -981,7 +1182,7 @@
         start: { x: 1, y: 3 },
         goal: { x: 3, y: 1 },
         orbs: [{ x: 2, y: 3 }],
-        monsters: [{ x: 3, y: 3 }],
+        monsters: [{ x: 3, y: 3, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[1,1],[2,1],[4,1],[5,1],
@@ -997,7 +1198,7 @@
         start: { x: 0, y: 3 },
         goal: { x: 5, y: 3 },
         orbs: [{ x: 3, y: 3 }],
-        monsters: [{ x: 2, y: 3 }],
+        monsters: [{ x: 2, y: 3, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],
@@ -1012,7 +1213,7 @@
         start: { x: 1, y: 4 },
         goal: { x: 4, y: 4 },
         orbs: [{ x: 1, y: 2 }, { x: 4, y: 2 }],
-        monsters: [{ x: 2, y: 2 }],
+        monsters: [{ x: 2, y: 2, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],
@@ -1028,7 +1229,7 @@
         start: { x: 0, y: 2 },
         goal: { x: 5, y: 2 },
         orbs: [{ x: 2, y: 2 }, { x: 3, y: 2 }],
-        monsters: [{ x: 4, y: 2 }],
+        monsters: [{ x: 4, y: 2, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],
@@ -1038,12 +1239,13 @@
         ]
       },
       {
-        par: 6,
+        // Level 5: 2-HP Stone Golem Boss! (Repeat 4 [Right, Up] + Right + Attack x2 + Up)
+        par: 7,
         monsterType: "golem",
         start: { x: 0, y: 5 },
         goal: { x: 5, y: 0 },
         orbs: [{ x: 1, y: 4 }, { x: 2, y: 3 }, { x: 3, y: 2 }, { x: 4, y: 1 }],
-        monsters: [{ x: 5, y: 1 }],
+        monsters: [{ x: 5, y: 1, hp: 2 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],
           [0,1],[1,1],[2,1],[3,1],
@@ -1059,7 +1261,7 @@
         start: { x: 0, y: 3 },
         goal: { x: 5, y: 3 },
         orbs: [{ x: 4, y: 3 }],
-        monsters: [{ x: 1, y: 3 }, { x: 2, y: 3 }, { x: 3, y: 3 }],
+        monsters: [{ x: 1, y: 3, hp: 1 }, { x: 2, y: 3, hp: 1 }, { x: 3, y: 3, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],
@@ -1074,7 +1276,7 @@
         start: { x: 4, y: 4 },
         goal: { x: 4, y: 2 },
         orbs: [{ x: 1, y: 4 }, { x: 1, y: 2 }],
-        monsters: [{ x: 2, y: 4 }, { x: 2, y: 2 }],
+        monsters: [{ x: 2, y: 4, hp: 1 }, { x: 2, y: 2, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],
@@ -1090,7 +1292,7 @@
         start: { x: 0, y: 1 },
         goal: { x: 4, y: 3 },
         orbs: [{ x: 4, y: 2 }],
-        monsters: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }],
+        monsters: [{ x: 1, y: 1, hp: 1 }, { x: 2, y: 1, hp: 1 }, { x: 3, y: 1, hp: 1 }, { x: 4, y: 1, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [5,1],
@@ -1106,7 +1308,7 @@
         start: { x: 0, y: 0 },
         goal: { x: 4, y: 3 },
         orbs: [{ x: 1, y: 0 }, { x: 2, y: 1 }, { x: 3, y: 2 }],
-        monsters: [{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }],
+        monsters: [{ x: 1, y: 1, hp: 1 }, { x: 2, y: 2, hp: 1 }, { x: 3, y: 3, hp: 1 }],
         trees: [
           [2,0],[3,0],[4,0],[5,0],
           [0,1],[3,1],[4,1],[5,1],
@@ -1117,12 +1319,13 @@
         ]
       },
       {
-        par: 5,
+        // Level 10: 2-HP Cactus Kings! (Repeat 2 [Right, Right, Attack, Attack] + Right)
+        par: 6,
         monsterType: "cactus",
         start: { x: 0, y: 3 },
         goal: { x: 5, y: 3 },
         orbs: [{ x: 1, y: 3 }, { x: 3, y: 3 }],
-        monsters: [{ x: 2, y: 3 }, { x: 4, y: 3 }],
+        monsters: [{ x: 2, y: 3, hp: 2 }, { x: 4, y: 3, hp: 2 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],
@@ -1137,7 +1340,7 @@
         start: { x: 5, y: 5 },
         goal: { x: 1, y: 2 },
         orbs: [{ x: 4, y: 5 }, { x: 3, y: 4 }, { x: 2, y: 3 }],
-        monsters: [{ x: 4, y: 4 }, { x: 3, y: 3 }, { x: 2, y: 2 }],
+        monsters: [{ x: 4, y: 4, hp: 1 }, { x: 3, y: 3, hp: 1 }, { x: 2, y: 2, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],
@@ -1153,7 +1356,7 @@
         start: { x: 0, y: 1 },
         goal: { x: 4, y: 5 },
         orbs: [{ x: 4, y: 2 }, { x: 4, y: 3 }, { x: 4, y: 4 }],
-        monsters: [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }],
+        monsters: [{ x: 1, y: 1, hp: 1 }, { x: 2, y: 1, hp: 1 }, { x: 3, y: 1, hp: 1 }, { x: 4, y: 1, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [5,1],
@@ -1169,7 +1372,7 @@
         start: { x: 0, y: 5 },
         goal: { x: 5, y: 2 },
         orbs: [{ x: 0, y: 4 }, { x: 1, y: 3 }, { x: 2, y: 2 }, { x: 4, y: 2 }],
-        monsters: [{ x: 1, y: 4 }, { x: 2, y: 3 }, { x: 3, y: 2 }],
+        monsters: [{ x: 1, y: 4, hp: 1 }, { x: 2, y: 3, hp: 1 }, { x: 3, y: 2, hp: 1 }],
         trees: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],
@@ -1180,12 +1383,16 @@
         ]
       },
       {
-        par: 9,
+        // Level 14: Tough 2-HP Yetis along bottom row!
+        par: 10,
         monsterType: "yeti",
         start: { x: 1, y: 0 },
         goal: { x: 5, y: 4 },
         orbs: [{ x: 1, y: 4 }, { x: 2, y: 4 }],
-        monsters: [{ x: 1, y: 1 }, { x: 1, y: 2 }, { x: 1, y: 3 }, { x: 3, y: 4 }, { x: 4, y: 4 }],
+        monsters: [
+          { x: 1, y: 1, hp: 1 }, { x: 1, y: 2, hp: 1 }, { x: 1, y: 3, hp: 1 },
+          { x: 3, y: 4, hp: 2 }, { x: 4, y: 4, hp: 2 }
+        ],
         trees: [
           [0,0],[2,0],[3,0],[4,0],[5,0],
           [0,1],[2,1],[3,1],[4,1],[5,1],
@@ -1196,12 +1403,17 @@
         ]
       },
       {
-        par: 11,
+        // Level 15: Grand Finale with 3-HP Boss Flame Dragon at (4,5)!
+        par: 12,
         monsterType: "dragon",
         start: { x: 0, y: 0 },
         goal: { x: 5, y: 5 },
         orbs: [{ x: 1, y: 0 }, { x: 2, y: 1 }, { x: 4, y: 3 }, { x: 4, y: 4 }],
-        monsters: [{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 2 }, { x: 4, y: 2 }, { x: 4, y: 5 }],
+        monsters: [
+          { x: 1, y: 1, hp: 1 }, { x: 2, y: 2, hp: 1 },
+          { x: 3, y: 2, hp: 1 }, { x: 4, y: 2, hp: 1 },
+          { x: 4, y: 5, hp: 3 }
+        ],
         trees: [
           [2,0],[3,0],[4,0],[5,0],
           [0,1],[3,1],[4,1],[5,1],
@@ -1214,12 +1426,14 @@
     ];
 
     // ==========================================
-    // 3. Game State & Free-Form Block Graph
+    // 3. Game State & Persistence
     // ==========================================
     let currentLevelIdx = 0;
     let levelStars = {};
+    let selectedSkin = "explorer";
     try {
       levelStars = JSON.parse(localStorage.getItem("jungle_coding_stars_v3") || "{}");
+      selectedSkin = localStorage.getItem("jungle_coding_skin") || "explorer";
     } catch (e) {}
 
     let blocksById = {};
@@ -1239,8 +1453,33 @@
       orbs: [],
       monsters: [],
       particles: [],
+      confetti: [],
+      butterflies: [
+        { x: 0.8, y: 1.2, vx: 0.008, vy: 0.004, color: "#f472b6", phase: 0 },
+        { x: 4.5, y: 4.2, vx: -0.007, vy: -0.005, color: "#fbbf24", phase: 2.1 }
+      ],
       treesSet: new Set()
     };
+
+    function getTotalStars() {
+      return Object.values(levelStars).reduce((sum, s) => sum + (s || 0), 0);
+    }
+
+    function getUnlockedStickerCount() {
+      return LEVELS.filter((_, idx) => (levelStars[idx] || 0) > 0).length;
+    }
+
+    function updateTopBadges() {
+      const total = getTotalStars();
+      const skinObj = SKINS.find(s => s.id === selectedSkin) || SKINS[0];
+      if (total < skinObj.reqStars) {
+        selectedSkin = "explorer";
+      }
+      const activeSkin = SKINS.find(s => s.id === selectedSkin) || SKINS[0];
+      document.getElementById("skinIconPreview").textContent = activeSkin.icon;
+      document.getElementById("totalStarsBadge").textContent = `⭐${total}`;
+      document.getElementById("stickerCountBadge").textContent = `${getUnlockedStickerCount()}/15`;
+    }
 
     function resetBlocksToWhenRun() {
       blocksById = {
@@ -1286,6 +1525,7 @@
       resetStageOnly();
       renderLevelPills();
       renderWorkspace();
+      updateTopBadges();
       document.getElementById("winModal").classList.remove("show");
     }
 
@@ -1304,11 +1544,15 @@
       stageState.monsters = lvl.monsters.map(m => ({
         x: m.x,
         y: m.y,
+        hp: m.hp || 1,
+        maxHp: m.hp || 1,
         alive: true,
         type: lvl.monsterType,
-        attackTimer: 0
+        attackTimer: 0,
+        hurtTimer: 0
       }));
       stageState.particles = [];
+      stageState.confetti = [];
       stageState.treesSet = new Set(lvl.trees.map(([x, y]) => `${x},${y}`));
       updateHUD();
     }
@@ -1536,7 +1780,6 @@
         return repEl;
       }
 
-      // Simple Command Block
       const el = document.createElement("div");
       el.className = `prog-block ${block.type === "attack" ? "attack" : "dir"}`;
       el.style.zIndex = zIdx;
@@ -1599,9 +1842,7 @@
       }
     }
 
-    // ==========================================
     // Pointer-Based Code.org Drag & Snap Engine
-    // ==========================================
     let dragState = null;
 
     function computeSnapTargets(dragRootId) {
@@ -1622,7 +1863,6 @@
         const b = blocksById[key];
         if (draggedIds.has(b.id)) continue;
 
-        // 1. Snap BELOW any block's bottom tab
         let bottomEl = null;
         if (b.type === "repeat") {
           bottomEl = document.querySelector(`[data-repeat-footer-for="${b.id}"]`);
@@ -1642,7 +1882,6 @@
           });
         }
 
-        // 2. Snap INSIDE a Repeat block's mouth
         if (b.type === "repeat" && !dragHasRepeat) {
           const headerEl = document.querySelector(`[data-repeat-header-for="${b.id}"]`);
           if (headerEl) {
@@ -1660,7 +1899,6 @@
         }
       }
 
-      // 3. Snap ABOVE an existing non-when_run root block
       for (const rid of rootIds) {
         if (rid === whenRunId || draggedIds.has(rid)) continue;
         const rootEl = document.querySelector(`.block-stack[data-root-id="${rid}"]`);
@@ -1691,9 +1929,6 @@
       }
       e.preventDefault();
       e.stopPropagation();
-
-      const ws = document.getElementById("workspace");
-      const wsRect = ws.getBoundingClientRect();
 
       dragState = {
         fromToolbox,
@@ -1814,7 +2049,6 @@
         dragState.stackEl.style.top = `${newY}px`;
       }
 
-      // Check Trash Hover (over Toolbox)
       const isOverToolbox =
         dragState.dragRootId !== whenRunId &&
         e.clientX >= tbRect.left - 10 &&
@@ -1831,7 +2065,6 @@
         return;
       }
 
-      // Find Closest Valid Snap Point
       const dragTopNotchX = newX + 36;
       const dragTopY = newY;
       const dragBottomNotchX = newX + 36;
@@ -1879,7 +2112,6 @@
       document.getElementById("snapPreview").style.display = "none";
 
       if (!dragState.active) {
-        // Treated as a Click!
         if (dragState.fromToolbox) {
           const ws = document.getElementById("workspace");
           const newId = nextBlockId++;
@@ -1952,7 +2184,7 @@
     });
 
     // ==========================================
-    // 7. Execution Engine & Monster Counterattack
+    // 7. Execution Engine (Multi-HP & Counterattack)
     // ==========================================
     function flattenConnectedProgram() {
       const steps = [];
@@ -2000,6 +2232,22 @@
           vy: Math.sin(angle) * speed * 0.03,
           life: 1.0,
           color
+        });
+      }
+    }
+
+    function spawnConfetti() {
+      const colors = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"];
+      for (let i = 0; i < 65; i++) {
+        stageState.confetti.push({
+          x: Math.random() * GRID_SIZE,
+          y: -Math.random() * 1.5,
+          vx: (Math.random() - 0.5) * 0.05,
+          vy: 0.035 + Math.random() * 0.05,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[i % colors.length],
+          size: 5 + Math.random() * 5
         });
       }
     }
@@ -2068,10 +2316,17 @@
             mon => mon.alive && mon.x === stageState.hero.x && mon.y === stageState.hero.y
           );
           if (m) {
-            m.alive = false;
-            AudioSys.hitMonster();
-            spawnParticles(m.x, m.y, "#facc15", 20);
-            updateHUD();
+            m.hp -= 1;
+            if (m.hp > 0) {
+              m.hurtTimer = 1.0;
+              AudioSys.hitArmor();
+              spawnParticles(m.x, m.y, "#fb923c", 12);
+            } else {
+              m.alive = false;
+              AudioSys.hitMonster();
+              spawnParticles(m.x, m.y, "#facc15", 22);
+              updateHUD();
+            }
           }
           await sleep(stepDelay);
         } else {
@@ -2162,6 +2417,10 @@
       AudioSys.win();
       const lvl = LEVELS[currentLevelIdx];
       spawnParticles(lvl.goal.x, lvl.goal.y, "#facc15", 28);
+      spawnConfetti();
+
+      const prevTotalStars = getTotalStars();
+      const wasNewSticker = !(levelStars[currentLevelIdx] > 0);
 
       const used = countConnectedBlocks();
       let stars = 1;
@@ -2174,40 +2433,442 @@
           localStorage.setItem("jungle_coding_stars_v3", JSON.stringify(levelStars));
         } catch (e) {}
       }
+
+      const newTotalStars = getTotalStars();
+      const newlyUnlockedSkin = SKINS.find(s => s.reqStars > prevTotalStars && s.reqStars <= newTotalStars);
+
       renderLevelPills();
+      updateTopBadges();
 
       document.getElementById("winTitle").textContent =
         currentLevelIdx === LEVELS.length - 1 ? "Champion!" : "Great Job!";
       document.getElementById("winStars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+
+      const banner = document.getElementById("unlockBanner");
+      if (newlyUnlockedSkin) {
+        banner.textContent = `${newlyUnlockedSkin.icon} New Hero: ${newlyUnlockedSkin.name}!`;
+        banner.classList.add("show");
+      } else if (wasNewSticker) {
+        banner.textContent = `📖 New Sticker: ${MONSTER_NAMES[lvl.monsterType]}!`;
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+
       const nextBtn = document.getElementById("modalNextBtn");
       nextBtn.style.display = currentLevelIdx < LEVELS.length - 1 ? "flex" : "none";
       document.getElementById("winModal").classList.add("show");
     }
 
     // ==========================================
-    // 8. Canvas 2D Art & 15 Unique Monster Types
+    // 8. Shared Canvas Art (Monsters, Hero Skins, Butterflies, Confetti)
     // ==========================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    function drawMonsterEyes(ox, oy, cell, pupilColor) {
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(ox - cell * 0.09, oy, cell * 0.065, 0, Math.PI * 2);
-      ctx.arc(ox + cell * 0.09, oy, cell * 0.065, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = pupilColor;
-      ctx.beginPath();
-      ctx.arc(ox - cell * 0.09, oy, cell * 0.032, 0, Math.PI * 2);
-      ctx.arc(ox + cell * 0.09, oy, cell * 0.032, 0, Math.PI * 2);
-      ctx.fill();
+    function drawMonsterEyes(c, ox, oy, cell, pupilColor) {
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.arc(ox - cell * 0.09, oy, cell * 0.065, 0, Math.PI * 2);
+      c.arc(ox + cell * 0.09, oy, cell * 0.065, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = pupilColor;
+      c.beginPath();
+      c.arc(ox - cell * 0.09, oy, cell * 0.032, 0, Math.PI * 2);
+      c.arc(ox + cell * 0.09, oy, cell * 0.032, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    function drawMonsterShape(c, type, cx, cy, cell, t, scale = 1.0, hurtFlash = false) {
+      c.save();
+      c.translate(cx, cy);
+      c.scale(scale, scale);
+
+      switch (type) {
+        case "slime": {
+          c.fillStyle = "#10b981";
+          c.beginPath();
+          c.arc(0, 0, cell * 0.27, Math.PI, 0);
+          c.lineTo(cell * 0.27, cell * 0.18);
+          c.quadraticCurveTo(0, cell * 0.26, -cell * 0.27, cell * 0.18);
+          c.closePath();
+          c.fill();
+          c.strokeStyle = "#15803d";
+          c.lineWidth = Math.max(2, cell * 0.035);
+          c.beginPath();
+          c.moveTo(0, -cell * 0.25);
+          c.lineTo(0, -cell * 0.36);
+          c.stroke();
+          c.fillStyle = "#4ade80";
+          c.beginPath();
+          c.ellipse(cell * 0.08, -cell * 0.36, cell * 0.1, cell * 0.05, -0.4, 0, Math.PI * 2);
+          c.fill();
+          drawMonsterEyes(c, 0, -cell * 0.02, cell, "#064e3b");
+          break;
+        }
+        case "imp": {
+          c.fillStyle = "#9333ea";
+          c.beginPath();
+          c.arc(0, 0, cell * 0.27, Math.PI, 0);
+          c.lineTo(cell * 0.27, cell * 0.2);
+          c.quadraticCurveTo(0, cell * 0.27, -cell * 0.27, cell * 0.2);
+          c.closePath();
+          c.fill();
+          c.fillStyle = "#f43f5e";
+          c.beginPath();
+          c.moveTo(-cell * 0.18, -cell * 0.17);
+          c.lineTo(-cell * 0.25, -cell * 0.35);
+          c.lineTo(-cell * 0.06, -cell * 0.24);
+          c.fill();
+          c.beginPath();
+          c.moveTo(cell * 0.18, -cell * 0.17);
+          c.lineTo(cell * 0.25, -cell * 0.35);
+          c.lineTo(cell * 0.06, -cell * 0.24);
+          c.fill();
+          drawMonsterEyes(c, 0, -cell * 0.02, cell, "#1e1b4b");
+          break;
+        }
+        case "spider": {
+          c.strokeStyle = "#312e81";
+          c.lineWidth = Math.max(2, cell * 0.045);
+          c.lineCap = "round";
+          for (let side of [-1, 1]) {
+            for (let leg = -1; leg <= 1; leg++) {
+              const wiggle = Math.sin(t * 10 + leg) * cell * 0.035;
+              c.beginPath();
+              c.moveTo(side * cell * 0.16, leg * cell * 0.08);
+              c.lineTo(side * cell * 0.34, leg * cell * 0.13 + wiggle);
+              c.stroke();
+            }
+          }
+          c.fillStyle = "#4c1d95";
+          c.beginPath();
+          c.arc(0, 0, cell * 0.24, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#a3e635";
+          c.beginPath();
+          c.arc(-cell * 0.09, -cell * 0.03, cell * 0.045, 0, Math.PI * 2);
+          c.arc(cell * 0.09, -cell * 0.03, cell * 0.045, 0, Math.PI * 2);
+          c.arc(0, -cell * 0.11, cell * 0.05, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+        case "crab": {
+          const snap = Math.abs(Math.sin(t * 6)) * cell * 0.045;
+          c.fillStyle = "#ef4444";
+          c.beginPath();
+          c.arc(-cell * 0.28, -cell * 0.08 - snap, cell * 0.09, 0, Math.PI * 2);
+          c.arc(cell * 0.28, -cell * 0.08 - snap, cell * 0.09, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = "#dc2626";
+          c.lineWidth = Math.max(2, cell * 0.045);
+          for (let s of [-1, 1]) {
+            c.beginPath();
+            c.moveTo(s * cell * 0.2, cell * 0.08);
+            c.lineTo(s * cell * 0.34, cell * 0.18);
+            c.stroke();
+          }
+          c.fillStyle = "#f97316";
+          c.beginPath();
+          c.ellipse(0, cell * 0.04, cell * 0.26, cell * 0.19, 0, 0, Math.PI * 2);
+          c.fill();
+          drawMonsterEyes(c, 0, -cell * 0.1, cell, "#431407");
+          break;
+        }
+        case "golem": {
+          c.fillStyle = "#64748b";
+          c.beginPath();
+          c.roundRect(-cell * 0.25, -cell * 0.24, cell * 0.5, cell * 0.46, cell * 0.09);
+          c.fill();
+          c.fillStyle = "#22c55e";
+          c.beginPath();
+          c.roundRect(-cell * 0.22, -cell * 0.27, cell * 0.34, cell * 0.1, cell * 0.05);
+          c.fill();
+          c.fillStyle = "#22d3ee";
+          c.fillRect(-cell * 0.15, -cell * 0.06, cell * 0.1, cell * 0.07);
+          c.fillRect(cell * 0.05, -cell * 0.06, cell * 0.1, cell * 0.07);
+          break;
+        }
+        case "mushroom": {
+          c.fillStyle = "#fef3c7";
+          c.beginPath();
+          c.roundRect(-cell * 0.14, 0, cell * 0.28, cell * 0.22, cell * 0.06);
+          c.fill();
+          c.fillStyle = "#db2777";
+          c.beginPath();
+          c.arc(0, 0, cell * 0.28, Math.PI, 0);
+          c.closePath();
+          c.fill();
+          c.fillStyle = "#fce7f3";
+          c.beginPath();
+          c.arc(-cell * 0.12, -cell * 0.12, cell * 0.055, 0, Math.PI * 2);
+          c.arc(cell * 0.11, -cell * 0.15, cell * 0.045, 0, Math.PI * 2);
+          c.arc(0, -cell * 0.2, cell * 0.04, 0, Math.PI * 2);
+          c.fill();
+          drawMonsterEyes(c, 0, cell * 0.09, cell * 0.85, "#500724");
+          break;
+        }
+        case "bat": {
+          const flap = Math.sin(t * 10) * cell * 0.1;
+          c.fillStyle = "#312e81";
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.quadraticCurveTo(-cell * 0.25, -cell * 0.22 - flap, -cell * 0.38, cell * 0.05 - flap);
+          c.lineTo(-cell * 0.15, cell * 0.1);
+          c.fill();
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.quadraticCurveTo(cell * 0.25, -cell * 0.22 - flap, cell * 0.38, cell * 0.05 - flap);
+          c.lineTo(cell * 0.15, cell * 0.1);
+          c.fill();
+          c.fillStyle = "#4338ca";
+          c.beginPath();
+          c.arc(0, 0, cell * 0.2, 0, Math.PI * 2);
+          c.fill();
+          c.beginPath();
+          c.moveTo(-cell * 0.15, -cell * 0.12);
+          c.lineTo(-cell * 0.2, -cell * 0.3);
+          c.lineTo(-cell * 0.04, -cell * 0.18);
+          c.fill();
+          c.beginPath();
+          c.moveTo(cell * 0.15, -cell * 0.12);
+          c.lineTo(cell * 0.2, -cell * 0.3);
+          c.lineTo(cell * 0.04, -cell * 0.18);
+          c.fill();
+          drawMonsterEyes(c, 0, -cell * 0.02, cell * 0.9, "#fbbf24");
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.moveTo(-cell * 0.06, cell * 0.09);
+          c.lineTo(-cell * 0.04, cell * 0.16);
+          c.lineTo(-cell * 0.01, cell * 0.09);
+          c.fill();
+          c.beginPath();
+          c.moveTo(cell * 0.01, cell * 0.09);
+          c.lineTo(cell * 0.04, cell * 0.16);
+          c.lineTo(cell * 0.06, cell * 0.09);
+          c.fill();
+          break;
+        }
+        case "snake": {
+          c.fillStyle = "#059669";
+          c.beginPath();
+          c.ellipse(0, cell * 0.14, cell * 0.28, cell * 0.12, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#10b981";
+          c.beginPath();
+          c.ellipse(0, cell * 0.04, cell * 0.2, cell * 0.1, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#047857";
+          c.beginPath();
+          c.ellipse(0, -cell * 0.12, cell * 0.22, cell * 0.16, 0, 0, Math.PI * 2);
+          c.fill();
+          const flick = Math.sin(t * 9) > 0 ? 1 : 0.4;
+          c.strokeStyle = "#ef4444";
+          c.lineWidth = Math.max(2, cell * 0.035);
+          c.beginPath();
+          c.moveTo(0, -cell * 0.02);
+          c.lineTo(0, cell * 0.08 * flick);
+          c.lineTo(-cell * 0.05, cell * 0.13 * flick);
+          c.moveTo(0, cell * 0.08 * flick);
+          c.lineTo(cell * 0.05, cell * 0.13 * flick);
+          c.stroke();
+          drawMonsterEyes(c, 0, -cell * 0.14, cell * 0.9, "#fde047");
+          break;
+        }
+        case "beetle": {
+          c.strokeStyle = "#0f172a";
+          c.lineWidth = Math.max(2, cell * 0.045);
+          for (let s of [-1, 1]) {
+            c.beginPath();
+            c.moveTo(s * cell * 0.2, 0);
+            c.lineTo(s * cell * 0.34, cell * 0.06);
+            c.moveTo(s * cell * 0.18, cell * 0.12);
+            c.lineTo(s * cell * 0.32, cell * 0.2);
+            c.stroke();
+          }
+          c.fillStyle = "#0284c7";
+          c.beginPath();
+          c.ellipse(0, cell * 0.04, cell * 0.24, cell * 0.22, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#0369a1";
+          c.beginPath();
+          c.arc(0, -cell * 0.1, cell * 0.16, Math.PI, 0);
+          c.fill();
+          c.fillStyle = "#f59e0b";
+          c.beginPath();
+          c.moveTo(-cell * 0.05, -cell * 0.18);
+          c.lineTo(0, -cell * 0.38);
+          c.lineTo(cell * 0.05, -cell * 0.18);
+          c.closePath();
+          c.fill();
+          drawMonsterEyes(c, 0, -cell * 0.08, cell * 0.85, "#082f49");
+          break;
+        }
+        case "cactus": {
+          c.fillStyle = "#16a34a";
+          c.beginPath();
+          c.roundRect(-cell * 0.15, -cell * 0.22, cell * 0.3, cell * 0.48, cell * 0.12);
+          c.fill();
+          c.beginPath();
+          c.roundRect(-cell * 0.32, -cell * 0.08, cell * 0.2, cell * 0.1, cell * 0.06);
+          c.roundRect(-cell * 0.32, -cell * 0.18, cell * 0.1, cell * 0.16, cell * 0.06);
+          c.roundRect(cell * 0.12, -cell * 0.04, cell * 0.2, cell * 0.1, cell * 0.06);
+          c.roundRect(cell * 0.22, -cell * 0.16, cell * 0.1, cell * 0.18, cell * 0.06);
+          c.fill();
+          c.fillStyle = "#f472b6";
+          c.beginPath();
+          c.arc(0, -cell * 0.27, cell * 0.08, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#fde047";
+          c.beginPath();
+          c.arc(0, -cell * 0.27, cell * 0.035, 0, Math.PI * 2);
+          c.fill();
+          drawMonsterEyes(c, 0, -cell * 0.04, cell * 0.85, "#052e16");
+          break;
+        }
+        case "ghost": {
+          const floatY = Math.sin(t * 5) * cell * 0.035;
+          c.fillStyle = "rgba(56, 189, 248, 0.35)";
+          c.beginPath();
+          c.arc(0, floatY, cell * 0.32, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#cffafe";
+          c.beginPath();
+          c.arc(0, -cell * 0.05 + floatY, cell * 0.23, Math.PI, 0);
+          c.lineTo(cell * 0.23, cell * 0.2 + floatY);
+          c.lineTo(cell * 0.11, cell * 0.12 + floatY);
+          c.lineTo(0, cell * 0.22 + floatY);
+          c.lineTo(-cell * 0.11, cell * 0.12 + floatY);
+          c.lineTo(-cell * 0.23, cell * 0.2 + floatY);
+          c.closePath();
+          c.fill();
+          c.fillStyle = "#0284c7";
+          c.beginPath();
+          c.arc(-cell * 0.08, -cell * 0.05 + floatY, cell * 0.045, 0, Math.PI * 2);
+          c.arc(cell * 0.08, -cell * 0.05 + floatY, cell * 0.045, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+        case "croc": {
+          const chomp = Math.abs(Math.sin(t * 6)) * cell * 0.035;
+          c.fillStyle = "#15803d";
+          c.beginPath();
+          c.roundRect(-cell * 0.26, -cell * 0.18, cell * 0.52, cell * 0.32, cell * 0.1);
+          c.fill();
+          c.fillStyle = "#22c55e";
+          c.beginPath();
+          c.roundRect(-cell * 0.22, cell * 0.08 + chomp, cell * 0.44, cell * 0.14, cell * 0.06);
+          c.fill();
+          c.fillStyle = "#ffffff";
+          for (let tx = -2; tx <= 2; tx++) {
+            c.beginPath();
+            c.moveTo(tx * cell * 0.08 - cell * 0.03, cell * 0.08);
+            c.lineTo(tx * cell * 0.08, cell * 0.16);
+            c.lineTo(tx * cell * 0.08 + cell * 0.03, cell * 0.08);
+            c.fill();
+          }
+          drawMonsterEyes(c, 0, -cell * 0.14, cell * 0.9, "#052e16");
+          break;
+        }
+        case "scorp": {
+          c.strokeStyle = "#d97706";
+          c.lineWidth = Math.max(3, cell * 0.065);
+          c.lineCap = "round";
+          c.beginPath();
+          c.arc(cell * 0.05, -cell * 0.1, cell * 0.24, Math.PI * 0.3, Math.PI * 1.45, true);
+          c.stroke();
+          c.fillStyle = "#ef4444";
+          c.beginPath();
+          c.arc(-cell * 0.08, -cell * 0.3, cell * 0.06, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#f59e0b";
+          c.beginPath();
+          c.ellipse(0, cell * 0.08, cell * 0.24, cell * 0.16, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#b45309";
+          c.beginPath();
+          c.arc(-cell * 0.26, cell * 0.02, cell * 0.08, 0, Math.PI * 2);
+          c.arc(cell * 0.26, cell * 0.02, cell * 0.08, 0, Math.PI * 2);
+          c.fill();
+          drawMonsterEyes(c, 0, cell * 0.04, cell * 0.8, "#451a03");
+          break;
+        }
+        case "yeti": {
+          c.fillStyle = "#78350f";
+          c.beginPath();
+          c.arc(0, 0, cell * 0.29, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#fde68a";
+          c.beginPath();
+          c.ellipse(0, cell * 0.02, cell * 0.2, cell * 0.16, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.moveTo(-cell * 0.08, cell * 0.12);
+          c.lineTo(-cell * 0.05, cell * 0.05);
+          c.lineTo(-cell * 0.02, cell * 0.12);
+          c.moveTo(cell * 0.02, cell * 0.12);
+          c.lineTo(cell * 0.05, cell * 0.05);
+          c.lineTo(cell * 0.08, cell * 0.12);
+          c.fill();
+          drawMonsterEyes(c, 0, -cell * 0.05, cell * 0.9, "#1c1917");
+          break;
+        }
+        case "dragon": {
+          const wingFlap = Math.sin(t * 7) * cell * 0.05;
+          c.fillStyle = "#fb923c";
+          c.beginPath();
+          c.moveTo(-cell * 0.15, -cell * 0.04);
+          c.lineTo(-cell * 0.36, -cell * 0.22 - wingFlap);
+          c.lineTo(-cell * 0.24, cell * 0.08);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(cell * 0.15, -cell * 0.04);
+          c.lineTo(cell * 0.36, -cell * 0.22 - wingFlap);
+          c.lineTo(cell * 0.24, cell * 0.08);
+          c.closePath();
+          c.fill();
+          c.fillStyle = "#dc2626";
+          c.beginPath();
+          c.roundRect(-cell * 0.24, -cell * 0.2, cell * 0.48, cell * 0.44, cell * 0.12);
+          c.fill();
+          c.fillStyle = "#fde047";
+          c.beginPath();
+          c.ellipse(0, cell * 0.1, cell * 0.14, cell * 0.1, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#facc15";
+          c.beginPath();
+          c.moveTo(-cell * 0.16, -cell * 0.18);
+          c.lineTo(-cell * 0.22, -cell * 0.36);
+          c.lineTo(-cell * 0.06, -cell * 0.2);
+          c.fill();
+          c.beginPath();
+          c.moveTo(cell * 0.16, -cell * 0.18);
+          c.lineTo(cell * 0.22, -cell * 0.36);
+          c.lineTo(cell * 0.06, -cell * 0.2);
+          c.fill();
+          drawMonsterEyes(c, 0, -cell * 0.05, cell, "#7f1d1d");
+          break;
+        }
+      }
+
+      if (hurtFlash) {
+        c.fillStyle = "rgba(255, 255, 255, 0.55)";
+        c.beginPath();
+        c.arc(0, 0, cell * 0.3, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
     }
 
     function drawMonster(m, cell, t, idx, heroOnSameTile) {
       if (m.attackTimer > 0) m.attackTimer = Math.max(0, m.attackTimer - 0.035);
+      if (m.hurtTimer > 0) m.hurtTimer = Math.max(0, m.hurtTimer - 0.06);
 
       const lungePulse = m.attackTimer > 0 ? Math.sin(m.attackTimer * Math.PI) : 0;
-      const offsetX = heroOnSameTile ? cell * 0.16 - lungePulse * cell * 0.2 : 0;
+      const hurtShake = m.hurtTimer > 0 ? Math.sin(m.hurtTimer * 35) * 4 : 0;
+      const offsetX = (heroOnSameTile ? cell * 0.16 - lungePulse * cell * 0.2 : 0) + hurtShake;
       const offsetY = heroOnSameTile ? -cell * 0.06 + lungePulse * cell * 0.08 : 0;
       const scale = (heroOnSameTile ? 0.82 : 1.0) + lungePulse * 0.28;
 
@@ -2220,379 +2881,16 @@
       ctx.ellipse(cx, (m.y + 0.82) * cell + offsetY * 0.4, cell * 0.26 * scale, cell * 0.08 * scale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(scale, scale);
+      drawMonsterShape(ctx, m.type, cx, cy, cell, t, scale, m.hurtTimer > 0);
 
-      switch (m.type) {
-        case "slime": {
-          ctx.fillStyle = "#10b981";
-          ctx.beginPath();
-          ctx.arc(0, 0, cell * 0.27, Math.PI, 0);
-          ctx.lineTo(cell * 0.27, cell * 0.18);
-          ctx.quadraticCurveTo(0, cell * 0.26, -cell * 0.27, cell * 0.18);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#15803d";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(0, -cell * 0.25);
-          ctx.lineTo(0, -cell * 0.36);
-          ctx.stroke();
-          ctx.fillStyle = "#4ade80";
-          ctx.beginPath();
-          ctx.ellipse(cell * 0.08, -cell * 0.36, cell * 0.1, cell * 0.05, -0.4, 0, Math.PI * 2);
-          ctx.fill();
-          drawMonsterEyes(0, -cell * 0.02, cell, "#064e3b");
-          break;
-        }
-        case "imp": {
-          ctx.fillStyle = "#9333ea";
-          ctx.beginPath();
-          ctx.arc(0, 0, cell * 0.27, Math.PI, 0);
-          ctx.lineTo(cell * 0.27, cell * 0.2);
-          ctx.quadraticCurveTo(0, cell * 0.27, -cell * 0.27, cell * 0.2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#f43f5e";
-          ctx.beginPath();
-          ctx.moveTo(-cell * 0.18, -cell * 0.17);
-          ctx.lineTo(-cell * 0.25, -cell * 0.35);
-          ctx.lineTo(-cell * 0.06, -cell * 0.24);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(cell * 0.18, -cell * 0.17);
-          ctx.lineTo(cell * 0.25, -cell * 0.35);
-          ctx.lineTo(cell * 0.06, -cell * 0.24);
-          ctx.fill();
-          drawMonsterEyes(0, -cell * 0.02, cell, "#1e1b4b");
-          break;
-        }
-        case "spider": {
-          ctx.strokeStyle = "#312e81";
-          ctx.lineWidth = 4;
-          ctx.lineCap = "round";
-          for (let side of [-1, 1]) {
-            for (let leg = -1; leg <= 1; leg++) {
-              const wiggle = Math.sin(t * 10 + leg) * 3;
-              ctx.beginPath();
-              ctx.moveTo(side * cell * 0.16, leg * cell * 0.08);
-              ctx.lineTo(side * cell * 0.34, leg * cell * 0.13 + wiggle);
-              ctx.stroke();
-            }
-          }
-          ctx.fillStyle = "#4c1d95";
-          ctx.beginPath();
-          ctx.arc(0, 0, cell * 0.24, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#a3e635";
-          ctx.beginPath();
-          ctx.arc(-cell * 0.09, -cell * 0.03, cell * 0.045, 0, Math.PI * 2);
-          ctx.arc(cell * 0.09, -cell * 0.03, cell * 0.045, 0, Math.PI * 2);
-          ctx.arc(0, -cell * 0.11, cell * 0.05, 0, Math.PI * 2);
-          ctx.fill();
-          break;
-        }
-        case "crab": {
-          const snap = Math.abs(Math.sin(t * 6)) * 4;
-          ctx.fillStyle = "#ef4444";
-          ctx.beginPath();
-          ctx.arc(-cell * 0.28, -cell * 0.08 - snap, cell * 0.09, 0, Math.PI * 2);
-          ctx.arc(cell * 0.28, -cell * 0.08 - snap, cell * 0.09, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#dc2626";
-          ctx.lineWidth = 4;
-          for (let s of [-1, 1]) {
-            ctx.beginPath();
-            ctx.moveTo(s * cell * 0.2, cell * 0.08);
-            ctx.lineTo(s * cell * 0.34, cell * 0.18);
-            ctx.stroke();
-          }
-          ctx.fillStyle = "#f97316";
-          ctx.beginPath();
-          ctx.ellipse(0, cell * 0.04, cell * 0.26, cell * 0.19, 0, 0, Math.PI * 2);
-          ctx.fill();
-          drawMonsterEyes(0, -cell * 0.1, cell, "#431407");
-          break;
-        }
-        case "golem": {
-          ctx.fillStyle = "#64748b";
-          ctx.beginPath();
-          ctx.roundRect(-cell * 0.25, -cell * 0.24, cell * 0.5, cell * 0.46, 8);
-          ctx.fill();
-          ctx.fillStyle = "#22c55e";
-          ctx.beginPath();
-          ctx.roundRect(-cell * 0.22, -cell * 0.27, cell * 0.34, cell * 0.1, 5);
-          ctx.fill();
-          ctx.fillStyle = "#22d3ee";
-          ctx.fillRect(-cell * 0.15, -cell * 0.06, cell * 0.1, cell * 0.07);
-          ctx.fillRect(cell * 0.05, -cell * 0.06, cell * 0.1, cell * 0.07);
-          break;
-        }
-        case "mushroom": {
-          ctx.fillStyle = "#fef3c7";
-          ctx.beginPath();
-          ctx.roundRect(-cell * 0.14, 0, cell * 0.28, cell * 0.22, 6);
-          ctx.fill();
-          ctx.fillStyle = "#db2777";
-          ctx.beginPath();
-          ctx.arc(0, 0, cell * 0.28, Math.PI, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#fce7f3";
-          ctx.beginPath();
-          ctx.arc(-cell * 0.12, -cell * 0.12, cell * 0.055, 0, Math.PI * 2);
-          ctx.arc(cell * 0.11, -cell * 0.15, cell * 0.045, 0, Math.PI * 2);
-          ctx.arc(0, -cell * 0.2, cell * 0.04, 0, Math.PI * 2);
-          ctx.fill();
-          drawMonsterEyes(0, cell * 0.09, cell * 0.85, "#500724");
-          break;
-        }
-        case "bat": {
-          const flap = Math.sin(t * 10) * cell * 0.1;
-          ctx.fillStyle = "#312e81";
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(-cell * 0.25, -cell * 0.22 - flap, -cell * 0.38, cell * 0.05 - flap);
-          ctx.lineTo(-cell * 0.15, cell * 0.1);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(cell * 0.25, -cell * 0.22 - flap, cell * 0.38, cell * 0.05 - flap);
-          ctx.lineTo(cell * 0.15, cell * 0.1);
-          ctx.fill();
-          ctx.fillStyle = "#4338ca";
-          ctx.beginPath();
-          ctx.arc(0, 0, cell * 0.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(-cell * 0.15, -cell * 0.12);
-          ctx.lineTo(-cell * 0.2, -cell * 0.3);
-          ctx.lineTo(-cell * 0.04, -cell * 0.18);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(cell * 0.15, -cell * 0.12);
-          ctx.lineTo(cell * 0.2, -cell * 0.3);
-          ctx.lineTo(cell * 0.04, -cell * 0.18);
-          ctx.fill();
-          drawMonsterEyes(0, -cell * 0.02, cell * 0.9, "#fbbf24");
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.moveTo(-cell * 0.06, cell * 0.09);
-          ctx.lineTo(-cell * 0.04, cell * 0.16);
-          ctx.lineTo(-cell * 0.01, cell * 0.09);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(cell * 0.01, cell * 0.09);
-          ctx.lineTo(cell * 0.04, cell * 0.16);
-          ctx.lineTo(cell * 0.06, cell * 0.09);
-          ctx.fill();
-          break;
-        }
-        case "snake": {
-          ctx.fillStyle = "#059669";
-          ctx.beginPath();
-          ctx.ellipse(0, cell * 0.14, cell * 0.28, cell * 0.12, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#10b981";
-          ctx.beginPath();
-          ctx.ellipse(0, cell * 0.04, cell * 0.2, cell * 0.1, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#047857";
-          ctx.beginPath();
-          ctx.ellipse(0, -cell * 0.12, cell * 0.22, cell * 0.16, 0, 0, Math.PI * 2);
-          ctx.fill();
-          const flick = Math.sin(t * 9) > 0 ? 1 : 0.4;
-          ctx.strokeStyle = "#ef4444";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(0, -cell * 0.02);
-          ctx.lineTo(0, cell * 0.08 * flick);
-          ctx.lineTo(-cell * 0.05, cell * 0.13 * flick);
-          ctx.moveTo(0, cell * 0.08 * flick);
-          ctx.lineTo(cell * 0.05, cell * 0.13 * flick);
-          ctx.stroke();
-          drawMonsterEyes(0, -cell * 0.14, cell * 0.9, "#fde047");
-          break;
-        }
-        case "beetle": {
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 4;
-          for (let s of [-1, 1]) {
-            ctx.beginPath();
-            ctx.moveTo(s * cell * 0.2, 0);
-            ctx.lineTo(s * cell * 0.34, cell * 0.06);
-            ctx.moveTo(s * cell * 0.18, cell * 0.12);
-            ctx.lineTo(s * cell * 0.32, cell * 0.2);
-            ctx.stroke();
-          }
-          ctx.fillStyle = "#0284c7";
-          ctx.beginPath();
-          ctx.ellipse(0, cell * 0.04, cell * 0.24, cell * 0.22, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#0369a1";
-          ctx.beginPath();
-          ctx.arc(0, -cell * 0.1, cell * 0.16, Math.PI, 0);
-          ctx.fill();
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath();
-          ctx.moveTo(-cell * 0.05, -cell * 0.18);
-          ctx.lineTo(0, -cell * 0.38);
-          ctx.lineTo(cell * 0.05, -cell * 0.18);
-          ctx.closePath();
-          ctx.fill();
-          drawMonsterEyes(0, -cell * 0.08, cell * 0.85, "#082f49");
-          break;
-        }
-        case "cactus": {
-          ctx.fillStyle = "#16a34a";
-          ctx.beginPath();
-          ctx.roundRect(-cell * 0.15, -cell * 0.22, cell * 0.3, cell * 0.48, 12);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.roundRect(-cell * 0.32, -cell * 0.08, cell * 0.2, cell * 0.1, 6);
-          ctx.roundRect(-cell * 0.32, -cell * 0.18, cell * 0.1, cell * 0.16, 6);
-          ctx.roundRect(cell * 0.12, -cell * 0.04, cell * 0.2, cell * 0.1, 6);
-          ctx.roundRect(cell * 0.22, -cell * 0.16, cell * 0.1, cell * 0.18, 6);
-          ctx.fill();
-          ctx.fillStyle = "#f472b6";
-          ctx.beginPath();
-          ctx.arc(0, -cell * 0.27, cell * 0.08, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#fde047";
-          ctx.beginPath();
-          ctx.arc(0, -cell * 0.27, cell * 0.035, 0, Math.PI * 2);
-          ctx.fill();
-          drawMonsterEyes(0, -cell * 0.04, cell * 0.85, "#052e16");
-          break;
-        }
-        case "ghost": {
-          const floatY = Math.sin(t * 5) * 3;
-          ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
-          ctx.beginPath();
-          ctx.arc(0, floatY, cell * 0.32, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#cffafe";
-          ctx.beginPath();
-          ctx.arc(0, -cell * 0.05 + floatY, cell * 0.23, Math.PI, 0);
-          ctx.lineTo(cell * 0.23, cell * 0.2 + floatY);
-          ctx.lineTo(cell * 0.11, cell * 0.12 + floatY);
-          ctx.lineTo(0, cell * 0.22 + floatY);
-          ctx.lineTo(-cell * 0.11, cell * 0.12 + floatY);
-          ctx.lineTo(-cell * 0.23, cell * 0.2 + floatY);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#0284c7";
-          ctx.beginPath();
-          ctx.arc(-cell * 0.08, -cell * 0.05 + floatY, cell * 0.045, 0, Math.PI * 2);
-          ctx.arc(cell * 0.08, -cell * 0.05 + floatY, cell * 0.045, 0, Math.PI * 2);
-          ctx.fill();
-          break;
-        }
-        case "croc": {
-          const chomp = Math.abs(Math.sin(t * 6)) * 3;
-          ctx.fillStyle = "#15803d";
-          ctx.beginPath();
-          ctx.roundRect(-cell * 0.26, -cell * 0.18, cell * 0.52, cell * 0.32, 10);
-          ctx.fill();
-          ctx.fillStyle = "#22c55e";
-          ctx.beginPath();
-          ctx.roundRect(-cell * 0.22, cell * 0.08 + chomp, cell * 0.44, cell * 0.14, 6);
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          for (let tx = -2; tx <= 2; tx++) {
-            ctx.beginPath();
-            ctx.moveTo(tx * cell * 0.08 - 3, cell * 0.08);
-            ctx.lineTo(tx * cell * 0.08, cell * 0.16);
-            ctx.lineTo(tx * cell * 0.08 + 3, cell * 0.08);
-            ctx.fill();
-          }
-          drawMonsterEyes(0, -cell * 0.14, cell * 0.9, "#052e16");
-          break;
-        }
-        case "scorp": {
-          ctx.strokeStyle = "#d97706";
-          ctx.lineWidth = 6;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.arc(cell * 0.05, -cell * 0.1, cell * 0.24, Math.PI * 0.3, Math.PI * 1.45, true);
-          ctx.stroke();
-          ctx.fillStyle = "#ef4444";
-          ctx.beginPath();
-          ctx.arc(-cell * 0.08, -cell * 0.3, cell * 0.06, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath();
-          ctx.ellipse(0, cell * 0.08, cell * 0.24, cell * 0.16, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#b45309";
-          ctx.beginPath();
-          ctx.arc(-cell * 0.26, cell * 0.02, cell * 0.08, 0, Math.PI * 2);
-          ctx.arc(cell * 0.26, cell * 0.02, cell * 0.08, 0, Math.PI * 2);
-          ctx.fill();
-          drawMonsterEyes(0, cell * 0.04, cell * 0.8, "#451a03");
-          break;
-        }
-        case "yeti": {
-          ctx.fillStyle = "#78350f";
-          ctx.beginPath();
-          ctx.arc(0, 0, cell * 0.29, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#fde68a";
-          ctx.beginPath();
-          ctx.ellipse(0, cell * 0.02, cell * 0.2, cell * 0.16, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.moveTo(-cell * 0.08, cell * 0.12);
-          ctx.lineTo(-cell * 0.05, cell * 0.05);
-          ctx.lineTo(-cell * 0.02, cell * 0.12);
-          ctx.moveTo(cell * 0.02, cell * 0.12);
-          ctx.lineTo(cell * 0.05, cell * 0.05);
-          ctx.lineTo(cell * 0.08, cell * 0.12);
-          ctx.fill();
-          drawMonsterEyes(0, -cell * 0.05, cell * 0.9, "#1c1917");
-          break;
-        }
-        case "dragon": {
-          const wingFlap = Math.sin(t * 7) * 5;
-          ctx.fillStyle = "#fb923c";
-          ctx.beginPath();
-          ctx.moveTo(-cell * 0.15, -cell * 0.04);
-          ctx.lineTo(-cell * 0.36, -cell * 0.22 - wingFlap);
-          ctx.lineTo(-cell * 0.24, cell * 0.08);
-          ctx.closePath();
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(cell * 0.15, -cell * 0.04);
-          ctx.lineTo(cell * 0.36, -cell * 0.22 - wingFlap);
-          ctx.lineTo(cell * 0.24, cell * 0.08);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#dc2626";
-          ctx.beginPath();
-          ctx.roundRect(-cell * 0.24, -cell * 0.2, cell * 0.48, cell * 0.44, 12);
-          ctx.fill();
-          ctx.fillStyle = "#fde047";
-          ctx.beginPath();
-          ctx.ellipse(0, cell * 0.1, cell * 0.14, cell * 0.1, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#facc15";
-          ctx.beginPath();
-          ctx.moveTo(-cell * 0.16, -cell * 0.18);
-          ctx.lineTo(-cell * 0.22, -cell * 0.36);
-          ctx.lineTo(-cell * 0.06, -cell * 0.2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(cell * 0.16, -cell * 0.18);
-          ctx.lineTo(cell * 0.22, -cell * 0.36);
-          ctx.lineTo(cell * 0.06, -cell * 0.2);
-          ctx.fill();
-          drawMonsterEyes(0, -cell * 0.05, cell, "#7f1d1d");
-          break;
-        }
+      // Draw HP hearts above Multi-HP Boss Monsters
+      if (m.maxHp > 1) {
+        ctx.font = `${Math.floor(cell * 0.2)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const heartsStr = "❤️".repeat(m.hp) + "🤍".repeat(Math.max(0, m.maxHp - m.hp));
+        ctx.fillText(heartsStr, cx, cy - cell * 0.38 * scale);
       }
-      ctx.restore();
 
       if (m.attackTimer > 0) {
         const bx = (m.x + 0.5) * cell;
@@ -2615,6 +2913,197 @@
       }
     }
 
+    function drawHeroCharacter(c, skinId, hx, hy, cell, t, heroScale, hurtTimer, slashTimer) {
+      c.save();
+      c.translate(hx, hy);
+      c.scale(heroScale, heroScale);
+      if (hurtTimer > 0) {
+        c.rotate(-Math.sin(hurtTimer * Math.PI) * 0.25);
+      }
+
+      if (skinId === "fox") {
+        // Fluffy Tail
+        c.fillStyle = "#ea580c";
+        c.beginPath();
+        c.ellipse(-cell * 0.2, cell * 0.14, cell * 0.14, cell * 0.08, -0.5, 0, Math.PI * 2);
+        c.fill();
+        // Green Scarf & Orange Body
+        c.fillStyle = hurtTimer > 0 ? "#ef4444" : "#f97316";
+        c.beginPath();
+        c.roundRect(-cell * 0.17, cell * 0.02, cell * 0.34, cell * 0.26, cell * 0.08);
+        c.fill();
+        c.fillStyle = "#16a34a";
+        c.fillRect(-cell * 0.17, cell * 0.02, cell * 0.34, cell * 0.07);
+        // Fox Ears
+        c.fillStyle = "#ea580c";
+        c.beginPath();
+        c.moveTo(-cell * 0.18, -cell * 0.16);
+        c.lineTo(-cell * 0.22, -cell * 0.36);
+        c.lineTo(-cell * 0.05, -cell * 0.22);
+        c.fill();
+        c.beginPath();
+        c.moveTo(cell * 0.18, -cell * 0.16);
+        c.lineTo(cell * 0.22, -cell * 0.36);
+        c.lineTo(cell * 0.05, -cell * 0.22);
+        c.fill();
+        // Head & White Cheeks
+        c.fillStyle = "#fb923c";
+        c.beginPath();
+        c.arc(0, -cell * 0.08, cell * 0.2, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#fff7ed";
+        c.beginPath();
+        c.ellipse(0, -cell * 0.01, cell * 0.16, cell * 0.1, 0, 0, Math.PI);
+        c.fill();
+      } else if (skinId === "witch") {
+        // Purple Cape Body
+        c.fillStyle = hurtTimer > 0 ? "#ef4444" : "#7e22ce";
+        c.beginPath();
+        c.moveTo(-cell * 0.22, cell * 0.28);
+        c.lineTo(-cell * 0.14, 0);
+        c.lineTo(cell * 0.14, 0);
+        c.lineTo(cell * 0.22, cell * 0.28);
+        c.closePath();
+        c.fill();
+        // Face
+        c.fillStyle = "#fed7aa";
+        c.beginPath();
+        c.arc(0, -cell * 0.08, cell * 0.19, 0, Math.PI * 2);
+        c.fill();
+        // Witch Hat
+        c.fillStyle = "#581c87";
+        c.beginPath();
+        c.ellipse(0, -cell * 0.2, cell * 0.28, cell * 0.07, 0, 0, Math.PI * 2);
+        c.fill();
+        c.beginPath();
+        c.moveTo(-cell * 0.16, -cell * 0.2);
+        c.lineTo(0, -cell * 0.44);
+        c.lineTo(cell * 0.16, -cell * 0.2);
+        c.closePath();
+        c.fill();
+        c.fillStyle = "#facc15";
+        c.fillRect(-cell * 0.12, -cell * 0.23, cell * 0.24, cell * 0.04);
+      } else if (skinId === "robot") {
+        // Antenna
+        c.strokeStyle = "#64748b";
+        c.lineWidth = Math.max(2, cell * 0.04);
+        c.beginPath();
+        c.moveTo(0, -cell * 0.24);
+        c.lineTo(0, -cell * 0.35);
+        c.stroke();
+        c.fillStyle = "#22d3ee";
+        c.beginPath();
+        c.arc(0, -cell * 0.36, cell * 0.055, 0, Math.PI * 2);
+        c.fill();
+        // Metal Body
+        c.fillStyle = hurtTimer > 0 ? "#ef4444" : "#38bdf8";
+        c.beginPath();
+        c.roundRect(-cell * 0.18, cell * 0.02, cell * 0.36, cell * 0.26, cell * 0.07);
+        c.fill();
+        // Metal Head
+        c.fillStyle = "#cbd5e1";
+        c.beginPath();
+        c.roundRect(-cell * 0.2, -cell * 0.25, cell * 0.4, cell * 0.28, cell * 0.08);
+        c.fill();
+        // Visor
+        c.fillStyle = "#0f172a";
+        c.beginPath();
+        c.roundRect(-cell * 0.15, -cell * 0.17, cell * 0.3, cell * 0.12, cell * 0.05);
+        c.fill();
+      } else {
+        // Default Explorer
+        c.fillStyle = hurtTimer > 0 ? "#ef4444" : "#16a34a";
+        c.beginPath();
+        c.roundRect(-cell * 0.18, cell * 0.02, cell * 0.36, cell * 0.26, cell * 0.08);
+        c.fill();
+        c.fillStyle = "#fed7aa";
+        c.beginPath();
+        c.arc(0, -cell * 0.08, cell * 0.2, 0, Math.PI * 2);
+        c.fill();
+        // Safari Hat
+        c.fillStyle = "#d97706";
+        c.beginPath();
+        c.ellipse(0, -cell * 0.2, cell * 0.28, cell * 0.08, 0, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#f59e0b";
+        c.beginPath();
+        c.arc(0, -cell * 0.2, cell * 0.17, Math.PI, 0);
+        c.fill();
+      }
+
+      // Eyes (or visor glow for robot)
+      if (hurtTimer > 0) {
+        c.strokeStyle = "#dc2626";
+        c.lineWidth = Math.max(2, cell * 0.03);
+        c.beginPath();
+        c.moveTo(-cell * 0.1, -cell * 0.1);
+        c.lineTo(-cell * 0.04, -cell * 0.04);
+        c.moveTo(-cell * 0.04, -cell * 0.1);
+        c.lineTo(-cell * 0.1, -cell * 0.04);
+        c.moveTo(cell * 0.04, -cell * 0.1);
+        c.lineTo(cell * 0.1, -cell * 0.04);
+        c.moveTo(cell * 0.1, -cell * 0.1);
+        c.lineTo(cell * 0.04, -cell * 0.04);
+        c.stroke();
+      } else if (skinId === "robot") {
+        c.fillStyle = "#22d3ee";
+        c.beginPath();
+        c.arc(-cell * 0.07, -cell * 0.11, cell * 0.035, 0, Math.PI * 2);
+        c.arc(cell * 0.07, -cell * 0.11, cell * 0.035, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        c.fillStyle = "#1e293b";
+        c.beginPath();
+        c.arc(-cell * 0.07, -cell * 0.06, cell * 0.032, 0, Math.PI * 2);
+        c.arc(cell * 0.07, -cell * 0.06, cell * 0.032, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      // Weapon by Skin
+      c.save();
+      c.translate(cell * 0.22, cell * 0.05);
+      c.rotate(slashTimer > 0 ? slashTimer * Math.PI * 2 : 0.4);
+      if (skinId === "witch") {
+        // Magic Wand
+        c.fillStyle = "#78350f";
+        c.fillRect(-2, -cell * 0.2, 4, cell * 0.22);
+        c.fillStyle = "#facc15";
+        c.beginPath();
+        c.arc(0, -cell * 0.22, cell * 0.06, 0, Math.PI * 2);
+        c.fill();
+      } else if (skinId === "robot") {
+        // Cyan Laser Blade
+        c.fillStyle = "#22d3ee";
+        c.fillRect(-3, -cell * 0.24, 6, cell * 0.24);
+        c.fillStyle = "#475569";
+        c.fillRect(-6, -4, 12, 6);
+      } else if (skinId === "fox") {
+        // Jungle Leaf Dagger
+        c.fillStyle = "#fde047";
+        c.beginPath();
+        c.moveTo(0, -cell * 0.22);
+        c.lineTo(cell * 0.06, -cell * 0.04);
+        c.lineTo(-cell * 0.06, -cell * 0.04);
+        c.closePath();
+        c.fill();
+      } else {
+        // Explorer Sword
+        c.fillStyle = "#e2e8f0";
+        c.fillRect(-3, -cell * 0.22, 6, cell * 0.22);
+        c.fillStyle = "#b45309";
+        c.fillRect(-7, -4, 14, 5);
+      }
+      c.restore();
+
+      if (hurtTimer > 0) {
+        c.font = `${Math.floor(cell * 0.22)}px sans-serif`;
+        c.textAlign = "center";
+        c.fillText("💫", 0, -cell * 0.36);
+      }
+
+      c.restore();
+    }
+
     function drawLoop(timestamp) {
       const t = timestamp / 1000;
       const cell = canvas.width / GRID_SIZE;
@@ -2627,6 +3116,7 @@
       if (h.bonkTimer > 0) h.bonkTimer = Math.max(0, h.bonkTimer - 0.05);
       if (h.hurtTimer > 0) h.hurtTimer = Math.max(0, h.hurtTimer - 0.032);
 
+      // 1. Grass Checkerboard + Tiny Swaying Flowers
       for (let y = 0; y < GRID_SIZE; y++) {
         for (let x = 0; x < GRID_SIZE; x++) {
           ctx.fillStyle = (x + y) % 2 === 0 ? "#80ed99" : "#57cc99";
@@ -2634,14 +3124,24 @@
           ctx.strokeStyle = "rgba(255,255,255,0.22)";
           ctx.lineWidth = 2;
           ctx.strokeRect(x * cell, y * cell, cell, cell);
+
+          if ((x * 7 + y * 13) % 5 === 0 && !stageState.treesSet.has(`${x},${y}`)) {
+            const sway = Math.sin(t * 2.5 + x + y) * 2;
+            ctx.fillStyle = (x + y) % 2 === 0 ? "#fef08a" : "#fbcfe8";
+            ctx.beginPath();
+            ctx.arc((x + 0.18) * cell + sway, (y + 0.82) * cell, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
 
+      // 2. Start Pad
       ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
       ctx.beginPath();
       ctx.arc((lvl.start.x + 0.5) * cell, (lvl.start.y + 0.5) * cell, cell * 0.32, 0, Math.PI * 2);
       ctx.fill();
 
+      // 3. Jungle Trees
       lvl.trees.forEach(([tx, ty]) => {
         const cx = (tx + 0.5) * cell;
         const cy = (ty + 0.5) * cell;
@@ -2661,6 +3161,7 @@
         ctx.fill();
       });
 
+      // 4. Temple Goal
       const allOrbsDone = stageState.orbs.every(o => o.collected);
       const gx = (lvl.goal.x + 0.5) * cell;
       const gy = (lvl.goal.y + 0.5) * cell;
@@ -2693,6 +3194,7 @@
         ctx.fillText("🔒", gx, gy + cell * 0.08);
       }
 
+      // 5. Magic Orbs
       stageState.orbs.forEach((orb, idx) => {
         if (orb.collected) return;
         const ox = (orb.x + 0.5) * cell;
@@ -2711,6 +3213,7 @@
         ctx.fill();
       });
 
+      // 6. Monsters
       let heroSharingTile = false;
       stageState.monsters.forEach((m, idx) => {
         if (!m.alive) return;
@@ -2719,6 +3222,7 @@
         drawMonster(m, cell, t, idx, sameTile);
       });
 
+      // 7. Hero Explorer + Skin-Specific Attack FX
       const shakeX = h.bonkTimer > 0
         ? Math.sin(h.bonkTimer * 35) * 6
         : (h.hurtTimer > 0 ? Math.sin(h.hurtTimer * 45) * 8 - Math.sin(h.hurtTimer * Math.PI) * 10 : 0);
@@ -2732,7 +3236,10 @@
       if (h.slashTimer > 0) {
         const sx = (h.renderX + 0.5) * cell;
         const sy = (h.renderY + 0.5) * cell;
-        ctx.strokeStyle = `rgba(250, 204, 21, ${h.slashTimer})`;
+        const fxColor = selectedSkin === "fox" ? "249, 115, 22" :
+                        selectedSkin === "witch" ? "192, 132, 252" :
+                        selectedSkin === "robot" ? "34, 211, 238" : "250, 204, 21";
+        ctx.strokeStyle = `rgba(${fxColor}, ${h.slashTimer})`;
         ctx.lineWidth = 10 * h.slashTimer;
         ctx.beginPath();
         ctx.arc(sx, sy, cell * (0.25 + (1 - h.slashTimer) * 0.35), 0, Math.PI * 2);
@@ -2750,70 +3257,26 @@
       ctx.ellipse(hx, (h.renderY + 0.84) * cell + shareOffsetY * 0.5, cell * 0.24 * heroScale, cell * 0.08 * heroScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.save();
-      ctx.translate(hx, hy);
-      ctx.scale(heroScale, heroScale);
-      if (h.hurtTimer > 0) {
-        ctx.rotate(-Math.sin(h.hurtTimer * Math.PI) * 0.25);
-      }
+      drawHeroCharacter(ctx, selectedSkin, hx, hy, cell, t, heroScale, h.hurtTimer, h.slashTimer);
 
-      ctx.fillStyle = h.hurtTimer > 0 ? "#ef4444" : "#16a34a";
-      ctx.beginPath();
-      ctx.roundRect(-cell * 0.18, cell * 0.02, cell * 0.36, cell * 0.26, 8);
-      ctx.fill();
+      // 8. Ambient Jungle Butterflies
+      stageState.butterflies.forEach((b) => {
+        b.x += b.vx;
+        b.y += b.vy + Math.sin(t * 3 + b.phase) * 0.004;
+        if (b.x < 0.2 || b.x > GRID_SIZE - 0.2) b.vx *= -1;
+        if (b.y < 0.2 || b.y > GRID_SIZE - 0.2) b.vy *= -1;
 
-      ctx.fillStyle = "#fed7aa";
-      ctx.beginPath();
-      ctx.arc(0, -cell * 0.08, cell * 0.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (h.hurtTimer > 0) {
-        ctx.strokeStyle = "#7f1d1d";
-        ctx.lineWidth = 2.5;
+        const bx = b.x * cell;
+        const by = b.y * cell;
+        const wing = Math.abs(Math.sin(t * 14 + b.phase)) * 6 + 2;
+        ctx.fillStyle = b.color;
         ctx.beginPath();
-        ctx.moveTo(-cell * 0.1, -cell * 0.09);
-        ctx.lineTo(-cell * 0.04, -cell * 0.03);
-        ctx.moveTo(-cell * 0.04, -cell * 0.09);
-        ctx.lineTo(-cell * 0.1, -cell * 0.03);
-        ctx.moveTo(cell * 0.04, -cell * 0.09);
-        ctx.lineTo(cell * 0.1, -cell * 0.03);
-        ctx.moveTo(cell * 0.1, -cell * 0.09);
-        ctx.lineTo(cell * 0.04, -cell * 0.03);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = "#1e293b";
-        ctx.beginPath();
-        ctx.arc(-cell * 0.07, -cell * 0.06, cell * 0.032, 0, Math.PI * 2);
-        ctx.arc(cell * 0.07, -cell * 0.06, cell * 0.032, 0, Math.PI * 2);
+        ctx.ellipse(bx - 4, by, wing, 4, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(bx + 4, by, wing, 4, 0.3, 0, Math.PI * 2);
         ctx.fill();
-      }
+      });
 
-      ctx.fillStyle = "#d97706";
-      ctx.beginPath();
-      ctx.ellipse(0, -cell * 0.2, cell * 0.28, cell * 0.08, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath();
-      ctx.arc(0, -cell * 0.2, cell * 0.17, Math.PI, 0);
-      ctx.fill();
-
-      ctx.save();
-      ctx.translate(cell * 0.22, cell * 0.05);
-      ctx.rotate(h.slashTimer > 0 ? h.slashTimer * Math.PI * 2 : 0.4);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(-3, -cell * 0.22, 6, cell * 0.22);
-      ctx.fillStyle = "#b45309";
-      ctx.fillRect(-7, -4, 14, 5);
-      ctx.restore();
-
-      if (h.hurtTimer > 0) {
-        ctx.font = `${Math.floor(cell * 0.22)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.fillText("💫", 0, -cell * 0.36);
-      }
-
-      ctx.restore();
-
+      // 9. Particles & Victory Confetti
       for (let i = stageState.particles.length - 1; i >= 0; i--) {
         const p = stageState.particles[i];
         p.x += p.vx;
@@ -2831,11 +3294,117 @@
         ctx.globalAlpha = 1;
       }
 
+      for (let i = stageState.confetti.length - 1; i >= 0; i--) {
+        const cf = stageState.confetti[i];
+        cf.x += cf.vx + Math.sin(t * 6 + i) * 0.008;
+        cf.y += cf.vy;
+        cf.rot += cf.vrot;
+        if (cf.y > GRID_SIZE + 0.5) {
+          stageState.confetti.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(cf.x * cell, cf.y * cell);
+        ctx.rotate(cf.rot);
+        ctx.fillStyle = cf.color;
+        ctx.fillRect(-cf.size / 2, -cf.size / 2, cf.size, cf.size * 0.65);
+        ctx.restore();
+      }
+
       requestAnimationFrame(drawLoop);
     }
 
     // ==========================================
-    // 9. Button Controls
+    // 9. Sticker Book & Hero Skin Modals
+    // ==========================================
+    function openStickerBook() {
+      AudioSys.click();
+      const grid = document.getElementById("stickerGrid");
+      grid.innerHTML = "";
+      const now = performance.now() / 1000;
+
+      LEVELS.forEach((lvl, idx) => {
+        const stars = levelStars[idx] || 0;
+        const unlocked = stars > 0;
+        const card = document.createElement("div");
+        card.className = `sticker-card ${unlocked ? "unlocked" : "locked"}`;
+
+        const mini = document.createElement("canvas");
+        mini.width = 64;
+        mini.height = 64;
+        const mctx = mini.getContext("2d");
+        drawMonsterShape(mctx, lvl.monsterType, 32, 34, 62, now, 1.0, false);
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "sticker-name";
+        nameEl.textContent = unlocked ? MONSTER_NAMES[lvl.monsterType] : `Level ${idx + 1}`;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "sticker-meta";
+        metaEl.textContent = unlocked ? "⭐".repeat(stars) : "🔒";
+
+        card.append(mini, nameEl, metaEl);
+        grid.appendChild(card);
+      });
+
+      document.getElementById("bookModal").classList.add("show");
+    }
+
+    function openSkinShop() {
+      AudioSys.click();
+      const total = getTotalStars();
+      document.getElementById("skinModalTitle").textContent = `🤠 Choose Hero (⭐ ${total})`;
+      const grid = document.getElementById("skinGrid");
+      grid.innerHTML = "";
+
+      SKINS.forEach((skin) => {
+        const unlocked = total >= skin.reqStars;
+        const equipped = selectedSkin === skin.id;
+        const card = document.createElement("div");
+        card.className = "skin-card";
+        if (equipped) card.classList.add("equipped");
+        if (!unlocked) card.classList.add("locked");
+
+        const mini = document.createElement("canvas");
+        mini.width = 76;
+        mini.height = 76;
+        const sctx = mini.getContext("2d");
+        drawHeroCharacter(sctx, skin.id, 38, 44, 72, 0, 1.0, 0, 0);
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "skin-name";
+        nameEl.textContent = `${skin.icon} ${skin.name}`;
+
+        const badge = document.createElement("div");
+        badge.className = "skin-badge";
+        if (equipped) badge.textContent = "✓ Equipped";
+        else if (unlocked) badge.textContent = "Select";
+        else badge.textContent = `🔒 ⭐ ${skin.reqStars}`;
+
+        card.onclick = () => {
+          if (!unlocked) {
+            AudioSys.bonk();
+            showToast(`⭐ ${skin.reqStars} needed!`);
+            return;
+          }
+          AudioSys.snap();
+          selectedSkin = skin.id;
+          try {
+            localStorage.setItem("jungle_coding_skin", selectedSkin);
+          } catch (e) {}
+          updateTopBadges();
+          openSkinShop();
+        };
+
+        card.append(mini, nameEl, badge);
+        grid.appendChild(card);
+      });
+
+      document.getElementById("skinModal").classList.add("show");
+    }
+
+    // ==========================================
+    // 10. Button Controls
     // ==========================================
     document.getElementById("playBtn").addEventListener("click", runProgram);
 
@@ -2867,6 +3436,24 @@
       AudioSys.enabled = !AudioSys.enabled;
       e.currentTarget.textContent = AudioSys.enabled ? "🔊" : "🔇";
       if (AudioSys.enabled) AudioSys.click();
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", openStickerBook);
+    document.getElementById("closeBookBtn").addEventListener("click", () => {
+      AudioSys.click();
+      document.getElementById("bookModal").classList.remove("show");
+    });
+    document.getElementById("bookModal").addEventListener("click", (e) => {
+      if (e.target.id === "bookModal") e.target.classList.remove("show");
+    });
+
+    document.getElementById("skinBtn").addEventListener("click", openSkinShop);
+    document.getElementById("closeSkinBtn").addEventListener("click", () => {
+      AudioSys.click();
+      document.getElementById("skinModal").classList.remove("show");
+    });
+    document.getElementById("skinModal").addEventListener("click", (e) => {
+      if (e.target.id === "skinModal") e.target.classList.remove("show");
     });
 
     document.getElementById("modalReplayBtn").addEventListener("click", () => {
