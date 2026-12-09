@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full Keyboard Typing Dojo (Shortcuts &amp; Typing)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 70%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 18px 10px;
+      overflow-x: hidden;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      width: 100%;
+      max-width: 1060px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 6px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #f1f5f9;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select, button {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--accent);
+    }
+
+    button.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: #7dd3fc;
+    }
+
+    /* Live Stats */
+    .stats-bar {
+      width: 100%;
+      max-width: 1060px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 1px;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.combo {
+      color: var(--warn);
+    }
+
+    /* Center Typing Area */
+    .typing-stage {
+      width: 100%;
+      max-width: 1060px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .warning-banner {
+      position: absolute;
+      top: -6px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--warn);
+      color: #fde68a;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: none;
+      animation: fadeIn 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+    }
+
+    .warning-banner.show {
+      display: block;
+    }
+
+    /* Level Progress Bar */
+    .progress-container {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 6px 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+    }
+
+    .progress-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .level-badge {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .progress-pct {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8 0%, #22c55e 100%);
+      border-radius: 999px;
+      transition: width 0.18s ease;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+
+    /* Single-Line Larger Prompt Box */
+    .prompt-box {
+      width: 100%;
+      min-height: 78px;
+      height: clamp(86px, 15vh, 122px);
+      background: rgba(15, 23, 42, 0.84);
+      border: 2px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: center;
+      justify-content: center;
+      row-gap: 6px;
+      font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+      font-size: clamp(1.65rem, 3.6vh, 2.05rem);
+      line-height: 1.35;
+      letter-spacing: 0.4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .prompt-box.shake {
+      animation: shake 0.22s ease;
+      border-color: var(--bad);
+    }
+
+    .word {
+      display: inline-flex;
+      white-space: nowrap;
+    }
+
+    .char {
+      position: relative;
+      display: inline-block;
+      padding: 0 1px;
+      border-radius: 4px;
+      color: #64748b;
+      transition: color 0.08s, background 0.08s;
+    }
+
+    .char.space {
+      min-width: 0.6em;
+      text-align: center;
+    }
+
+    .char.space::after {
+      content: "␣";
+      font-size: 0.66em;
+      opacity: 0.28;
+    }
+
+    .char.done {
+      color: var(--good);
+    }
+
+    .char.done.space::after {
+      opacity: 0.15;
+    }
+
+    .char.current {
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.24);
+      box-shadow: 0 3px 0 var(--accent);
+    }
+
+    .char.current.error {
+      background: rgba(239, 68, 68, 0.32);
+      box-shadow: 0 3px 0 var(--bad);
+      color: #fecaca;
+    }
+
+    /* Copy & Paste / Select All Mode UI inside Prompt Box */
+    .cp-stage {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .cp-box {
+      flex: 1;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 6px 14px;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .cp-box.active-step {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .cp-box.clickable-box {
+      cursor: pointer;
+      border-style: dashed;
+      border-color: #60a5fa;
+    }
+
+    .cp-box.clickable-box:hover {
+      background: #243349;
+      border-color: var(--accent);
+    }
+
+    .cp-box.focused-box {
+      border-style: solid;
+      border-color: #38bdf8;
+      background: #0f1e36;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .cp-box.success-step {
+      border-color: var(--good);
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .cp-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      user-select: none;
+    }
+
+    .cp-text {
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-size: clamp(1.15rem, 2.5vh, 1.48rem);
+      font-weight: 700;
+      color: #f8fafc;
+      min-height: 1.4em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Compact sentence styling for Mode 4 (Select All) */
+    .cp-stage.sentence-mode .cp-text {
+      font-size: clamp(0.88rem, 1.8vh, 1.05rem);
+      line-height: 1.3;
+      min-height: 2.6em;
+    }
+
+    .cp-source-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .cp-source-wrap.sa-selected-wrap {
+      background: #0284c7;
+      border-color: #38bdf8;
+      border-style: solid;
+    }
+
+    .cp-source-text {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      cursor: text;
+      display: inline;
+    }
+
+    .cp-stage.sentence-mode .cp-source-text {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      cursor: pointer;
+    }
+
+    .cp-stage.sentence-mode .cp-box.focused-box .cp-source-text {
+      cursor: text;
+    }
+
+    .cp-source-text::selection {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .cp-source-text.sa-selected {
+      color: #ffffff;
+    }
+
+    .cp-text .placeholder {
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .cp-text .pasted {
+      color: #86efac;
+    }
+
+    .cp-caret {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.15em;
+      background: var(--accent);
+      animation: caretBlink 0.9s infinite;
+      vertical-align: middle;
+    }
+
+    .cp-caret.left-caret {
+      margin-left: 3px;
+    }
+
+    .cp-caret.right-caret {
+      margin-right: 6px;
+    }
+
+    .cp-middle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 205px;
+      max-width: 235px;
+    }
+
+    .cp-action-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid var(--accent);
+      color: #e0f2fe;
+      text-align: center;
+    }
+
+    .cp-action-badge.good {
+      background: rgba(34, 197, 94, 0.25);
+      border-color: var(--good);
+      color: #86efac;
+    }
+
+    .cp-clipboard {
+      font-size: 0.74rem;
+      color: var(--muted);
+      max-width: 225px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hint-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--panel-border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.12s ease;
+    }
+
+    .status-pill.active-pill {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--good);
+      color: #86efac;
+    }
+
+    .hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--panel-border);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+    }
+
+    /* Full Keyboard Container */
+    .keyboard-wrapper {
+      width: 100%;
+      max-width: 1060px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    #keyboard-svg {
+      width: 100%;
+      height: auto;
+      max-height: clamp(200px, 41vh, 308px);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .key-rect {
+      transition: fill 0.08s ease, stroke 0.08s ease;
+    }
+
+    /* Summary / Level Complete Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 18px;
+      padding: 28px 32px;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .modal p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .modal-stat {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #334155;
+    }
+
+    .modal-stat small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .modal-stat strong {
+      font-size: 1.4rem;
+    }
+
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      .stats-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .prompt-box {
+        font-size: 1.25rem;
+        padding: 12px;
+      }
+      .cp-middle {
+        min-width: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Control Bar -->
+  <header class="topbar">
+    <div class="title-group">
+      <h1>⌨️ Typing Dojo</h1>
+      <span class="badge">Free Pace · Typing &amp; Shortcuts</span>
+    </div>
+    <div class="controls">
+      <select id="modeSelect" title="Select Practice Mode">
+        <option value="capslock">Mode 1: Short Sentences - Easy (Caps Lock)</option>
+        <option value="shift">Mode 2: Short Sentences - Shift &amp; Capitals</option>
+        <option value="copypaste">Mode 3: Copy &amp; Paste (Ctrl + C / Ctrl + V)</option>
+        <option value="selectall">Mode 4: Select All, Copy &amp; Paste (Ctrl + A / C / V)</option>
+        <option value="sentences">Mode 5: Normal Sentences</option>
+        <option value="numpad">Mode 6: Number Pad Practice (0-9)</option>
+        <option value="homerow">Mode 7: Home Row Basics (a s d f j k l ;)</option>
+      </select>
+      <button id="zoneToggle" class="active" title="Toggle Key Colors">Colors: ON</button>
+      <button id="soundToggle" class="active" title="Toggle Sound Effects">Sound: ON</button>
+      <button id="finishBtn" title="View Session Summary">Finish</button>
+      <button id="restartBtn" class="primary">Restart</button>
+    </div>
+  </header>
+
+  <!-- Live Stats -->
+  <section class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Words / Tasks</div>
+      <div class="stat-value" id="wordsVal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Speed (WPM)</div>
+      <div class="stat-value" id="wpmVal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Accuracy</div>
+      <div class="stat-value" id="accVal">100%</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Combo</div>
+      <div class="stat-value combo" id="comboVal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Score</div>
+      <div class="stat-value" id="scoreVal">0</div>
+    </div>
+  </section>
+
+  <!-- Center Typing Area -->
+  <main class="typing-stage">
+    <div class="warning-banner" id="warningBanner"></div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-header">
+        <div class="progress-title">
+          <span class="level-badge" id="levelBadge">Level 1</span>
+          <span id="progressDetail">Line 1 / 5 · 0 / 0 words</span>
+        </div>
+        <div class="progress-pct" id="progressPct">0%</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="prompt-box" id="promptBox"></div>
+
+    <div class="hint-line">
+      <span class="hint-pill" id="targetHint">Next: Ready</span>
+      <span class="status-pill" id="ctrlStatus">Ctrl: Released</span>
+      <span class="status-pill" id="capsStatus">Caps Lock: OFF (lowercase)</span>
+      <span class="status-pill" id="shiftStatus">Shift: Released</span>
+    </div>
+  </main>
+
+  <!-- Full 104-Key Keyboard SVG -->
+  <section class="keyboard-wrapper">
+    <svg id="keyboard-svg" viewBox="0 0 1060 308" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="ledGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g id="keys-layer"></g>
+      <g id="leds-layer"></g>
+    </svg>
+  </section>
+
+  <!-- Level Complete / Session Summary Modal -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal">
+      <h2 id="modalTitle">🎉 Level 1 Complete!</h2>
+      <p id="modalSub">Great job! Ready for the next set?</p>
+      <div class="modal-grid">
+        <div class="modal-stat">
+          <small>Words / Tasks</small>
+          <strong id="finalWords">0</strong>
+        </div>
+        <div class="modal-stat">
+          <small>Accuracy</small>
+          <strong id="finalAcc">100%</strong>
+        </div>
+        <div class="modal-stat">
+          <small>Best Combo</small>
+          <strong id="finalCombo">0</strong>
+        </div>
+        <div class="modal-stat">
+          <small>Total Score</small>
+          <strong id="finalScore">0</strong>
+        </div>
+      </div>
+      <button class="primary" id="modalActionBtn" style="width: 100%; padding: 10px;">Next Level →</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Practice Content
+    // ==========================================
+    const MODE1_SENTENCES = [
+      "The Big Dog Runs Fast.",
+      "My Cat Likes Warm Milk.",
+      "A Red Fox Can Jump High.",
+      "Sam Has A Blue Kite.",
+      "The Sun Shines All Day.",
+      "Five Ducks Swim In Water.",
+      "Pip Eats Sweet Red Apples.",
+      "Look At The Green Frog.",
+      "Good Morning Little Bear.",
+      "We Play Happy Games Today.",
+      "Max Wags His Fluffy Tail.",
+      "The Moon Glows At Night.",
+      "Kids Like To Eat Cake.",
+      "Birds Fly In The Sky.",
+      "Dad Drives A Green Car."
+    ];
+
+    const MODE2_SENTENCES = [
+      "Little Birds Sing In The Tall Tree.",
+      "Ben And Lily Fly Their Yellow Kite.",
+      "Emma Bakes Cookies With Her Grandma.",
+      "Mother Duck Swims Back To Her Nest.",
+      "Two White Birds Fly In Blue Sky.",
+      "Kids Sit Quietly On The Wooden Bridge.",
+      "Noah Runs Across Soft Green Grass.",
+      "A Tiny Silver Robot Cleans The Room.",
+      "The Brown Puppy Plays Near The Gate.",
+      "Fresh Apples Fall From The Old Tree.",
+      "Warm Cookies Smell Sweet And Good.",
+      "Rain Drops Tap Gently On Windows.",
+      "Happy Rabbits Hop Along The Sunny Path.",
+      "Mia Reads A Fun Book Every Night.",
+      "Bright Stars Shine Above Quiet Hills."
+    ];
+
+    // Mode 3: Short phrases for manual mouse highlighting + Ctrl+C / Ctrl+V
+    const COPY_PASTE_ITEMS = [
+      "Apple", "Happy Cat", "Blue Sky", "Good Job", "Magic Star",
+      "Red Fox", "Sunny Day", "Green Frog", "Sweet Cake", "Little Bear",
+      "Moon Light", "Yellow Kite", "Fast Robot", "Warm Milk", "Super Kid"
+    ];
+
+    // Mode 4: Full sentences for Click Box 1 -> Ctrl+A (Select All) -> Ctrl+C -> Click Box 2 -> Ctrl+V
+    const SELECT_ALL_SENTENCES = [
+      "The big brown dog jumps over the lazy cat.",
+      "My little sister likes to eat sweet red apples.",
+      "Ben and Lily fly their bright yellow kite today.",
+      "Every morning the sun shines in the blue sky.",
+      "Practice makes perfect when we learn to type fast.",
+      "Today is a sunny day to play outside with friends.",
+      "Sam and Max run happily across the soft green grass.",
+      "A tiny silver robot helps Mia clean up her room.",
+      "Five fluffy ducklings swim quietly on the cool pond.",
+      "Emma and Grandma bake warm chocolate cookies together."
+    ];
+
+    const NUMPAD_ITEMS = [
+      "1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
+      "12", "34", "56", "78", "90", "123", "456", "789", "100", "2026",
+      "5+5", "9-4", "3*6", "8/2", "1.5", "7.0", "10+20"
+    ];
+
+    const HOMEROW_WORDS = [
+      "asdf", "jkl;", "fjdk", "sla;", "ghfj", "dksl",
+      "sad", "lad", "fad", "dad", "had", "jag", "lag", "hag",
+      "ask", "all", "fall", "hall", "salad", "flask", "dash", "flash",
+      "glass", "half", "shall", "gash", "lash", "sash", "glad"
+    ];
+
+    const NORMAL_SENTENCES = [
+      "Press Caps Lock to type BIG LETTERS.",
+      "Hold Shift to type a capital letter.",
+      "Use the Number Pad to type numbers.",
+      "Feel the bumps on f, j, and 5.",
+      "Practice makes perfect every day.",
+      "Alex and Sam play typing games."
+    ];
+
+    // ==========================================
+    // 2. Full 104-Key Layout Definition
+    // ==========================================
+    const U = 44;
+    const GAP = 5;
+    const START_X = 26;
+    const TOP_ROW_Y = 20;
+    const MAIN_START_Y = 68;
+
+    const ZONE_COLORS = {
+      mod: "#94a3b8",
+      home: "#38bdf8",
+      alpha: "#60a5fa",
+      num: "#2dd4bf",
+      nav: "#a78bfa",
+      numpad: "#facc15"
+    };
+
+    const MAIN_ROWS = [
+      [
+        { id: "`", label: "`", w: 1, z: "alpha" },
+        { id: "1", label: "1", w: 1, z: "num" },
+        { id: "2", label: "2", w: 1, z: "num" },
+        { id: "3", label: "3", w: 1, z: "num" },
+        { id: "4", label: "4", w: 1, z: "num" },
+        { id: "5", label: "5", w: 1, z: "num" },
+        { id: "6", label: "6", w: 1, z: "num" },
+        { id: "7", label: "7", w: 1, z: "num" },
+        { id: "8", label: "8", w: 1, z: "num" },
+        { id: "9", label: "9", w: 1, z: "num" },
+        { id: "0", label: "0", w: 1, z: "num" },
+        { id: "-", label: "-", w: 1, z: "alpha" },
+        { id: "=", label: "=", w: 1, z: "alpha" },
+        { id: "backspace", label: "Back", w: 2, z: "mod", small: true }
+      ],
+      [
+        { id: "tab", label: "Tab", w: 1.5, z: "mod", small: true },
+        { id: "q", label: "q", w: 1, z: "alpha", isLetter: true },
+        { id: "w", label: "w", w: 1, z: "alpha", isLetter: true },
+        { id: "e", label: "e", w: 1, z: "alpha", isLetter: true },
+        { id: "r", label: "r", w: 1, z: "alpha", isLetter: true },
+        { id: "t", label: "t", w: 1, z: "alpha", isLetter: true },
+        { id: "y", label: "y", w: 1, z: "alpha", isLetter: true },
+        { id: "u", label: "u", w: 1, z: "alpha", isLetter: true },
+        { id: "i", label: "i", w: 1, z: "alpha", isLetter: true },
+        { id: "o", label: "o", w: 1, z: "alpha", isLetter: true },
+        { id: "p", label: "p", w: 1, z: "alpha", isLetter: true },
+        { id: "[", label: "[", w: 1, z: "alpha" },
+        { id: "]", label: "]", w: 1, z: "alpha" },
+        { id: "\\", label: "\\", w: 1.5, z: "alpha" }
+      ],
+      [
+        { id: "caps", label: "Caps Lock", w: 1.75, z: "mod", small: true },
+        { id: "a", label: "a", w: 1, z: "home", home: true, isLetter: true },
+        { id: "s", label: "s", w: 1, z: "home", home: true, isLetter: true },
+        { id: "d", label: "d", w: 1, z: "home", home: true, isLetter: true },
+        { id: "f", label: "f", w: 1, z: "home", home: true, bump: true, isLetter: true },
+        { id: "g", label: "g", w: 1, z: "alpha", isLetter: true },
+        { id: "h", label: "h", w: 1, z: "alpha", isLetter: true },
+        { id: "j", label: "j", w: 1, z: "home", home: true, bump: true, isLetter: true },
+        { id: "k", label: "k", w: 1, z: "home", home: true, isLetter: true },
+        { id: "l", label: "l", w: 1, z: "home", home: true, isLetter: true },
+        { id: ";", label: ";", w: 1, z: "home", home: true },
+        { id: "'", label: "'", w: 1, z: "alpha" },
+        { id: "enter", label: "Enter", w: 2.25, z: "mod", small: true }
+      ],
+      [
+        { id: "shift_l", label: "Shift", w: 2.25, z: "mod", small: true },
+        { id: "z", label: "z", w: 1, z: "alpha", isLetter: true },
+        { id: "x", label: "x", w: 1, z: "alpha", isLetter: true },
+        { id: "c", label: "c", w: 1, z: "alpha", isLetter: true },
+        { id: "v", label: "v", w: 1, z: "alpha", isLetter: true },
+        { id: "b", label: "b", w: 1, z: "alpha", isLetter: true },
+        { id: "n", label: "n", w: 1, z: "alpha", isLetter: true },
+        { id: "m", label: "m", w: 1, z: "alpha", isLetter: true },
+        { id: ",", label: ",", w: 1, z: "alpha" },
+        { id: ".", label: ".", w: 1, z: "alpha" },
+        { id: "/", label: "/", w: 1, z: "alpha" },
+        { id: "shift_r", label: "Shift", w: 2.75, z: "mod", small: true }
+      ],
+      [
+        { id: "ctrl_l", label: "Ctrl", w: 1.25, z: "mod", small: true },
+        { id: "win_l", label: "Win", w: 1.25, z: "mod", small: true },
+        { id: "alt_l", label: "Alt", w: 1.25, z: "mod", small: true },
+        { id: " ", label: "Space", w: 6.25, z: "home", small: true },
+        { id: "alt_r", label: "Alt", w: 1.25, z: "mod", small: true },
+        { id: "fn", label: "Fn", w: 1.25, z: "mod", small: true },
+        { id: "menu", label: "Menu", w: 1.25, z: "mod", small: true },
+        { id: "ctrl_r", label: "Ctrl", w: 1.25, z: "mod", small: true }
+      ]
+    ];
+
+    // ==========================================
+    // 3. Game State & DOM References
+    // ==========================================
+    const svgNS = "http://www.w3.org/2000/svg";
+    const keysLayer = document.getElementById("keys-layer");
+    const ledsLayer = document.getElementById("leds-layer");
+    const promptBox = document.getElementById("promptBox");
+    const targetHint = document.getElementById("targetHint");
+    const ctrlStatus = document.getElementById("ctrlStatus");
+    const capsStatus = document.getElementById("capsStatus");
+    const shiftStatus = document.getElementById("shiftStatus");
+    const warningBanner = document.getElementById("warningBanner");
+
+    const levelBadge = document.getElementById("levelBadge");
+    const progressDetail = document.getElementById("progressDetail");
+    const progressPct = document.getElementById("progressPct");
+    const progressFill = document.getElementById("progressFill");
+
+    const modeSelect = document.getElementById("modeSelect");
+    const zoneToggle = document.getElementById("zoneToggle");
+    const soundToggle = document.getElementById("soundToggle");
+    const finishBtn = document.getElementById("finishBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const resultModal = document.getElementById("resultModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSub = document.getElementById("modalSub");
+    const modalActionBtn = document.getElementById("modalActionBtn");
+
+    const wordsVal = document.getElementById("wordsVal");
+    const wpmVal = document.getElementById("wpmVal");
+    const accVal = document.getElementById("accVal");
+    const comboVal = document.getElementById("comboVal");
+    const scoreVal = document.getElementById("scoreVal");
+
+    const keyElements = {};
+    const ledElements = {};
+    let charSpans = [];
+
+    let showZones = true;
+    let soundOn = true;
+    let audioCtx = null;
+
+    let level = 1;
+    let levelLines = [];
+    let lineIndex = 0;
+    let currentText = "";
+    let charIndex = 0;
+
+    let levelTotalChars = 0;
+    let levelCharsDone = 0;
+    let levelTotalWords = 0;
+    let levelWordsDone = 0;
+
+    // Shortcut Mode State (Mode 3 "copypaste" & Mode 4 "selectall")
+    let cpItems = [];
+    let cpRoundIndex = 0;
+    let cpStep = "copy"; // "selectall" | "copy" | "paste" | "pasted_wait"
+    let cpLeftFocused = false;
+    let cpSourceHighlighted = false;
+    let cpPasteFocused = false;
+    let cpClipboard = "";
+    let cpTransitionTimer = null;
+    let cpDom = null;
+
+    let started = false;
+    let pausedForModal = false;
+    let modalMode = "next";
+    let startTime = 0;
+
+    let wordsDone = 0;
+    let totalStrokes = 0;
+    let correctStrokes = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let score = 0;
+
+    let capsLockOn = false;
+    let numLockOn = true;
+    let scrollLockOn = false;
+
+    // Physical key-down states (only light up while pressed down)
+    let leftShiftHeld = false;
+    let rightShiftHeld = false;
+    let leftCtrlHeld = false;
+    let rightCtrlHeld = false;
+    let capsKeyHeld = false;
+    let numLockKeyHeld = false;
+
+    let activeTargetKeys = new Set();
+    let warningTimeout = null;
+
+    function isShortcutMode() {
+      return modeSelect.value === "copypaste" || modeSelect.value === "selectall";
+    }
+
+    function isShiftHeld() {
+      return leftShiftHeld || rightShiftHeld;
+    }
+
+    function isCtrlHeld() {
+      return leftCtrlHeld || rightCtrlHeld;
+    }
+
+    function isEffectiveUpper() {
+      return capsLockOn !== isShiftHeld();
+    }
+
+    function showWarning(msg, duration = 2800) {
+      warningBanner.textContent = msg;
+      warningBanner.classList.add("show");
+      clearTimeout(warningTimeout);
+      if (duration > 0) {
+        warningTimeout = setTimeout(() => {
+          warningBanner.classList.remove("show");
+        }, duration);
+      }
+    }
+
+    function hideWarning() {
+      clearTimeout(warningTimeout);
+      warningBanner.classList.remove("show");
+    }
+
+    // ==========================================
+    // 4. Render Full 104-Key Keyboard & 3 LEDs
+    // ==========================================
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function addKey({ id, label, x, y, w, h = 39, z = "alpha", small = false, home = false, bump = false, isLetter = false }) {
+      const g = createSvgEl("g");
+      const color = ZONE_COLORS[z] || "#60a5fa";
+
+      const rect = createSvgEl("rect", {
+        x,
+        y,
+        width: w,
+        height: h,
+        rx: 6,
+        ry: 6,
+        class: "key-rect",
+        fill: "#1e293b",
+        stroke: home ? "#64748b" : "#334155",
+        "stroke-width": home ? 2 : 1.3
+      });
+
+      const text = createSvgEl("text", {
+        x: x + w / 2,
+        y: y + h / 2 + (small ? 3.5 : 5.5),
+        "text-anchor": "middle",
+        fill: home ? "#f8fafc" : "#cbd5e1",
+        "font-size": small ? "10.5" : "15.5",
+        "font-weight": home ? "700" : "600",
+        "font-family": "Segoe UI, system-ui, sans-serif"
+      });
+      text.textContent = label;
+
+      g.appendChild(rect);
+      g.appendChild(text);
+
+      if (bump) {
+        const bumpBar = createSvgEl("rect", {
+          x: x + w / 2 - 7,
+          y: y + h - 7,
+          width: 14,
+          height: 2.5,
+          rx: 1.2,
+          fill: "#38bdf8"
+        });
+        g.appendChild(bumpBar);
+      }
+
+      keysLayer.appendChild(g);
+
+      keyElements[id] = {
+        rect,
+        text,
+        meta: { id, label, z, small, home, isLetter },
+        color
+      };
+    }
+
+    function renderKeyboard() {
+      keysLayer.innerHTML = "";
+      ledsLayer.innerHTML = "";
+
+      const fRowItems = [
+        { id: "esc", label: "Esc", u: 0 },
+        { id: "f1", label: "F1", u: 2 },
+        { id: "f2", label: "F2", u: 3 },
+        { id: "f3", label: "F3", u: 4 },
+        { id: "f4", label: "F4", u: 5 },
+        { id: "f5", label: "F5", u: 6.5 },
+        { id: "f6", label: "F6", u: 7.5 },
+        { id: "f7", label: "F7", u: 8.5 },
+        { id: "f8", label: "F8", u: 9.5 },
+        { id: "f9", label: "F9", u: 11 },
+        { id: "f10", label: "F10", u: 12 },
+        { id: "f11", label: "F11", u: 13 },
+        { id: "f12", label: "F12", u: 14 },
+        { id: "prtsc", label: "PrtSc", u: 15.5 },
+        { id: "scrlk", label: "ScrLk", u: 16.5 },
+        { id: "pause", label: "Pause", u: 17.5 }
+      ];
+
+      fRowItems.forEach((item) => {
+        addKey({
+          id: item.id,
+          label: item.label,
+          x: START_X + item.u * U,
+          y: TOP_ROW_Y,
+          w: U - GAP,
+          h: 32,
+          z: item.u >= 15.5 ? "nav" : "mod",
+          small: true
+        });
+      });
+
+      const ledPanelX = START_X + 19 * U;
+      const ledPanelW = 4 * U - GAP;
+      const ledPanel = createSvgEl("rect", {
+        x: ledPanelX,
+        y: TOP_ROW_Y - 2,
+        width: ledPanelW,
+        height: 36,
+        rx: 8,
+        fill: "#0b1120",
+        stroke: "#334155",
+        "stroke-width": 1.5
+      });
+      ledsLayer.appendChild(ledPanel);
+
+      const ledDefs = [
+        { id: "num", label: "NUM", x: ledPanelX + 30 },
+        { id: "caps", label: "CAPS", x: ledPanelX + ledPanelW / 2 },
+        { id: "scroll", label: "SCROLL", x: ledPanelX + ledPanelW - 32 }
+      ];
+
+      ledDefs.forEach((led) => {
+        const dot = createSvgEl("circle", {
+          cx: led.x,
+          cy: TOP_ROW_Y + 10,
+          r: 5.5,
+          fill: "#1e293b",
+          stroke: "#475569",
+          "stroke-width": 1.5
+        });
+
+        const lbl = createSvgEl("text", {
+          x: led.x,
+          y: TOP_ROW_Y + 27,
+          "text-anchor": "middle",
+          fill: "#64748b",
+          "font-size": "9.5",
+          "font-weight": "700",
+          "font-family": "Segoe UI, system-ui, sans-serif"
+        });
+        lbl.textContent = led.label;
+
+        ledsLayer.appendChild(dot);
+        ledsLayer.appendChild(lbl);
+        ledElements[led.id] = { dot, lbl };
+      });
+
+      MAIN_ROWS.forEach((row, rIdx) => {
+        let curX = START_X;
+        const y = MAIN_START_Y + rIdx * U;
+
+        row.forEach((k) => {
+          const w = k.w * U - GAP;
+          addKey({
+            id: k.id,
+            label: k.label,
+            x: curX,
+            y,
+            w,
+            h: 39,
+            z: k.z,
+            small: k.small,
+            home: k.home,
+            bump: k.bump,
+            isLetter: k.isLetter
+          });
+          curX += k.w * U;
+        });
+      });
+
+      const navX = START_X + 15.5 * U;
+      const navKeys = [
+        { id: "ins", label: "Ins", col: 0, row: 0 },
+        { id: "home_k", label: "Home", col: 1, row: 0 },
+        { id: "pgup", label: "PgUp", col: 2, row: 0 },
+        { id: "del", label: "Del", col: 0, row: 1 },
+        { id: "end", label: "End", col: 1, row: 1 },
+        { id: "pgdn", label: "PgDn", col: 2, row: 1 },
+        { id: "arrowup", label: "↑", col: 1, row: 3 },
+        { id: "arrowleft", label: "←", col: 0, row: 4 },
+        { id: "arrowdown", label: "↓", col: 1, row: 4 },
+        { id: "arrowright", label: "→", col: 2, row: 4 }
+      ];
+
+      navKeys.forEach((k) => {
+        addKey({
+          id: k.id,
+          label: k.label,
+          x: navX + k.col * U,
+          y: MAIN_START_Y + k.row * U,
+          w: U - GAP,
+          h: 39,
+          z: "nav",
+          small: k.row < 2
+        });
+      });
+
+      const numX = START_X + 19 * U;
+      const numpadKeys = [
+        { id: "numlock", label: "Num", col: 0, row: 0, wU: 1, hU: 1, small: true },
+        { id: "num_/", label: "/", col: 1, row: 0, wU: 1, hU: 1 },
+        { id: "num_*", label: "*", col: 2, row: 0, wU: 1, hU: 1 },
+        { id: "num_-", label: "-", col: 3, row: 0, wU: 1, hU: 1 },
+
+        { id: "num_7", label: "7", col: 0, row: 1, wU: 1, hU: 1 },
+        { id: "num_8", label: "8", col: 1, row: 1, wU: 1, hU: 1 },
+        { id: "num_9", label: "9", col: 2, row: 1, wU: 1, hU: 1 },
+        { id: "num_+", label: "+", col: 3, row: 1, wU: 1, hU: 2 },
+
+        { id: "num_4", label: "4", col: 0, row: 2, wU: 1, hU: 1 },
+        { id: "num_5", label: "5", col: 1, row: 2, wU: 1, hU: 1, bump: true },
+        { id: "num_6", label: "6", col: 2, row: 2, wU: 1, hU: 1 },
+
+        { id: "num_1", label: "1", col: 0, row: 3, wU: 1, hU: 1 },
+        { id: "num_2", label: "2", col: 1, row: 3, wU: 1, hU: 1 },
+        { id: "num_3", label: "3", col: 2, row: 3, wU: 1, hU: 1 },
+        { id: "num_enter", label: "Enter", col: 3, row: 3, wU: 1, hU: 2, small: true },
+
+        { id: "num_0", label: "0", col: 0, row: 4, wU: 2, hU: 1 },
+        { id: "num_.", label: ".", col: 2, row: 4, wU: 1, hU: 1 }
+      ];
+
+      numpadKeys.forEach((k) => {
+        addKey({
+          id: k.id,
+          label: k.label,
+          x: numX + k.col * U,
+          y: MAIN_START_Y + k.row * U,
+          w: k.wU * U - GAP,
+          h: k.hU * U - GAP,
+          z: "numpad",
+          small: k.small,
+          bump: k.bump
+        });
+      });
+
+      refreshAllVisuals();
+    }
+
+    function updateLEDs() {
+      const states = {
+        num: { on: numLockOn, color: "#38bdf8" },
+        caps: { on: capsLockOn, color: "#22c55e" },
+        scroll: { on: scrollLockOn, color: "#facc15" }
+      };
+
+      for (const [id, st] of Object.entries(states)) {
+        const el = ledElements[id];
+        if (!el) continue;
+        if (st.on) {
+          el.dot.setAttribute("fill", st.color);
+          el.dot.setAttribute("stroke", "#ffffff");
+          el.dot.setAttribute("filter", "url(#ledGlow)");
+          el.lbl.setAttribute("fill", st.color);
+        } else {
+          el.dot.setAttribute("fill", "#1e293b");
+          el.dot.setAttribute("stroke", "#475569");
+          el.dot.removeAttribute("filter");
+          el.lbl.setAttribute("fill", "#64748b");
+        }
+      }
+    }
+
+    function updateKeyboardCase() {
+      const upper = isEffectiveUpper();
+      for (const [id, item] of Object.entries(keyElements)) {
+        if (item.meta.isLetter) {
+          item.text.textContent = upper ? id.toUpperCase() : id.toLowerCase();
+        }
+      }
+
+      if (isCtrlHeld()) {
+        ctrlStatus.textContent = "Ctrl: HELD";
+        ctrlStatus.classList.add("active-pill");
+      } else {
+        ctrlStatus.textContent = "Ctrl: Released";
+        ctrlStatus.classList.remove("active-pill");
+      }
+
+      if (capsLockOn) {
+        capsStatus.textContent = "Caps Lock: ON (UPPERCASE)";
+        capsStatus.classList.add("active-pill");
+      } else {
+        capsStatus.textContent = "Caps Lock: OFF (lowercase)";
+        capsStatus.classList.remove("active-pill");
+      }
+
+      if (isShiftHeld()) {
+        shiftStatus.textContent = "Shift: HELD";
+        shiftStatus.classList.add("active-pill");
+      } else {
+        shiftStatus.textContent = "Shift: Released";
+        shiftStatus.classList.remove("active-pill");
+      }
+    }
+
+    function refreshKeyColors() {
+      for (const [id, item] of Object.entries(keyElements)) {
+        const isPhysicallyHeld =
+          (id === "shift_l" && leftShiftHeld) ||
+          (id === "shift_r" && rightShiftHeld) ||
+          (id === "ctrl_l" && leftCtrlHeld) ||
+          (id === "ctrl_r" && rightCtrlHeld) ||
+          (id === "caps" && capsKeyHeld) ||
+          (id === "numlock" && numLockKeyHeld);
+
+        const isTarget = activeTargetKeys.has(id);
+
+        if (isPhysicallyHeld) {
+          item.rect.setAttribute("fill", "#22c55e");
+          item.rect.setAttribute("fill-opacity", "0.55");
+          item.rect.setAttribute("stroke", "#22c55e");
+          item.rect.setAttribute("stroke-width", "2.5");
+        } else if (isTarget) {
+          item.rect.setAttribute("fill", item.color);
+          item.rect.setAttribute("fill-opacity", "0.42");
+          item.rect.setAttribute("stroke", item.color);
+          item.rect.setAttribute("stroke-width", "2.5");
+        } else if (showZones) {
+          item.rect.setAttribute("fill", item.color);
+          item.rect.setAttribute("fill-opacity", item.meta.home ? "0.14" : "0.07");
+          item.rect.setAttribute("stroke", item.meta.home ? item.color : "#334155");
+          item.rect.setAttribute("stroke-width", item.meta.home ? "1.8" : "1.2");
+        } else {
+          item.rect.setAttribute("fill", "#1e293b");
+          item.rect.setAttribute("fill-opacity", "1");
+          item.rect.setAttribute("stroke", item.meta.home ? "#64748b" : "#334155");
+          item.rect.setAttribute("stroke-width", item.meta.home ? "1.8" : "1.2");
+        }
+      }
+    }
+
+    function updateTargetHighlights(char) {
+      activeTargetKeys.clear();
+      const mode = modeSelect.value;
+
+      if (isShortcutMode()) {
+        if (cpStep === "selectall") {
+          if (!cpLeftFocused) {
+            targetHint.innerHTML = `Step 1: <strong>Click inside Box 1</strong> ("1. Copy From Here") to see the cursor`;
+          } else {
+            activeTargetKeys.add("a");
+            if (isCtrlHeld()) {
+              targetHint.innerHTML = `<strong style="color:#4ade80">Ctrl Held!</strong> Now press <strong>A</strong> to SELECT ALL`;
+            } else {
+              targetHint.innerHTML = `Step 2: Cursor ready! Hold <strong>Ctrl + A</strong> to SELECT ALL`;
+            }
+          }
+        } else if (cpStep === "copy") {
+          if (mode === "copypaste" && !cpSourceHighlighted) {
+            targetHint.innerHTML = `Step 1: Use mouse to <strong>highlight</strong> "${cpItems[cpRoundIndex]}" in Box 1`;
+          } else {
+            activeTargetKeys.add("c");
+            if (isCtrlHeld()) {
+              targetHint.innerHTML = `<strong style="color:#4ade80">Ctrl Held!</strong> Now press <strong>C</strong> to COPY`;
+            } else {
+              const stepLabel = mode === "selectall" ? "Step 3" : "Step 2";
+              targetHint.innerHTML = `${stepLabel}: Highlighted! Hold <strong>Ctrl + C</strong> to COPY`;
+            }
+          }
+        } else if (cpStep === "paste") {
+          const clickLabel = mode === "selectall" ? "Step 4" : "Step 3";
+          const pasteLabel = mode === "selectall" ? "Step 5" : "Step 4";
+          if (!cpPasteFocused) {
+            targetHint.innerHTML = `${clickLabel}: <strong>Click inside Box 2</strong> ("2. Paste Here") first`;
+          } else {
+            activeTargetKeys.add("v");
+            if (isCtrlHeld()) {
+              targetHint.innerHTML = `<strong style="color:#4ade80">Ctrl Held!</strong> Now press <strong>V</strong> to PASTE`;
+            } else {
+              targetHint.innerHTML = `${pasteLabel}: Box 2 ready! Hold <strong>Ctrl + V</strong> to PASTE`;
+            }
+          }
+        } else {
+          targetHint.innerHTML = `<strong style="color:#4ade80">Awesome!</strong> Loading next sentence...`;
+        }
+        refreshKeyColors();
+        return;
+      }
+
+      if (!char) {
+        targetHint.textContent = "Target: Level Complete!";
+        refreshKeyColors();
+        return;
+      }
+
+      const isUpper = /[A-Z]/.test(char);
+      const isLower = /[a-z]/.test(char);
+      const numpadId = "num_" + char;
+
+      if (mode === "numpad" && keyElements[numpadId]) {
+        activeTargetKeys.add(numpadId);
+        if (!numLockOn) {
+          targetHint.innerHTML = `Turn <strong>Num Lock ON</strong>, then press Number Pad <strong>${char}</strong>`;
+        } else {
+          targetHint.innerHTML = `Press <strong>${char}</strong> on the Number Pad`;
+        }
+      } else {
+        const keyId = char.toLowerCase();
+        if (keyElements[keyId]) {
+          activeTargetKeys.add(keyId);
+        }
+
+        if (isUpper) {
+          if (mode === "capslock") {
+            if (!isEffectiveUpper()) {
+              targetHint.innerHTML = `Turn <strong>Caps Lock ON</strong> (or Hold Shift) → Press <strong>${char}</strong>`;
+            } else {
+              targetHint.innerHTML = `<strong style="color:#4ade80">Uppercase Ready!</strong> Press <strong>${char}</strong>`;
+            }
+          } else {
+            if (!isEffectiveUpper()) {
+              targetHint.innerHTML = `Hold <strong>Shift</strong> (or Caps Lock ON) → Press <strong>${char}</strong>`;
+            } else {
+              targetHint.innerHTML = `<strong style="color:#4ade80">Uppercase Ready!</strong> Press <strong>${char}</strong>`;
+            }
+          }
+        } else if (isLower && capsLockOn && !isShiftHeld()) {
+          targetHint.innerHTML = `Turn <strong style="color:#f59e0b">Caps Lock OFF</strong> for lowercase <strong>${char}</strong>`;
+        } else {
+          const label = char === " " ? "Spacebar" : char;
+          targetHint.innerHTML = `Press <strong>${label}</strong>`;
+        }
+      }
+
+      refreshKeyColors();
+    }
+
+    function refreshAllVisuals() {
+      updateLEDs();
+      updateKeyboardCase();
+      updateTargetHighlights(isShortcutMode() ? null : currentText[charIndex]);
+    }
+
+    function flashKey(keyId, isGood) {
+      const item = keyElements[keyId];
+      if (!item) return;
+      const color = isGood ? "#22c55e" : "#ef4444";
+      item.rect.setAttribute("fill", color);
+      item.rect.setAttribute("fill-opacity", "0.78");
+      item.rect.setAttribute("stroke", color);
+      setTimeout(() => refreshKeyColors(), 140);
+    }
+
+    // ==========================================
+    // 5. Web Audio Synthesizer
+    // ==========================================
+    function playSound(type) {
+      if (!soundOn) return;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+
+      if (type === "levelup") {
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.21);
+        });
+        return;
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (type === "good") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } else {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.12);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+    }
+
+    // ==========================================
+    // 6. Level & Mode Setup
+    // ==========================================
+    function pickShuffledSubset(sourceArr, count, offsetSeed) {
+      const copy = [...sourceArr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      const chosen = [];
+      for (let k = 0; k < count; k++) {
+        chosen.push(copy[(k + offsetSeed) % copy.length]);
+      }
+      return chosen;
+    }
+
+    function generateLevelLines() {
+      const mode = modeSelect.value;
+
+      if (mode === "capslock") {
+        return pickShuffledSubset(MODE1_SENTENCES, 5, level - 1);
+      }
+      if (mode === "shift") {
+        return pickShuffledSubset(MODE2_SENTENCES, 5, level - 1);
+      }
+      if (mode === "sentences") {
+        return pickShuffledSubset(NORMAL_SENTENCES, 4, level - 1);
+      }
+
+      const pool = mode === "numpad" ? NUMPAD_ITEMS : HOMEROW_WORDS;
+      const lines = [];
+      for (let l = 0; l < 4; l++) {
+        const items = [];
+        for (let i = 0; i < 6; i++) {
+          items.push(pool[Math.floor(Math.random() * pool.length)]);
+        }
+        lines.push(items.join(" "));
+      }
+      return lines;
+    }
+
+    function setupLevelData() {
+      clearTimeout(cpTransitionTimer);
+      cpDom = null;
+
+      if (modeSelect.value === "copypaste") {
+        cpItems = pickShuffledSubset(COPY_PASTE_ITEMS, 5, level - 1);
+        cpRoundIndex = 0;
+        cpStep = "copy";
+        cpLeftFocused = false;
+        cpSourceHighlighted = false;
+        cpPasteFocused = false;
+        cpClipboard = "";
+        levelTotalChars = cpItems.length * 2;
+        levelCharsDone = 0;
+        levelTotalWords = cpItems.length;
+        levelWordsDone = 0;
+        return;
+      }
+
+      if (modeSelect.value === "selectall") {
+        cpItems = pickShuffledSubset(SELECT_ALL_SENTENCES, 4, level - 1);
+        cpRoundIndex = 0;
+        cpStep = "selectall";
+        cpLeftFocused = false;
+        cpSourceHighlighted = false;
+        cpPasteFocused = false;
+        cpClipboard = "";
+        levelTotalChars = cpItems.length * 3;
+        levelCharsDone = 0;
+        levelTotalWords = cpItems.length;
+        levelWordsDone = 0;
+        return;
+      }
+
+      levelLines = generateLevelLines();
+      lineIndex = 0;
+      currentText = levelLines[0];
+      charIndex = 0;
+
+      levelTotalChars = levelLines.reduce((sum, s) => sum + s.length, 0);
+      levelCharsDone = 0;
+      levelTotalWords = levelLines.reduce((sum, s) => sum + s.split(" ").length, 0);
+      levelWordsDone = 0;
+    }
+
+    function updateProgressUI() {
+      const pct = levelTotalChars > 0 ? Math.round((levelCharsDone / levelTotalChars) * 100) : 0;
+      levelBadge.textContent = `Level ${level}`;
+      progressPct.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+
+      if (isShortcutMode()) {
+        const currentTask = Math.min(cpRoundIndex + 1, cpItems.length);
+        progressDetail.textContent = `Task ${currentTask} / ${cpItems.length} · ${levelCharsDone} / ${levelTotalChars} steps`;
+      } else {
+        const displayLine = Math.min(lineIndex + 1, levelLines.length);
+        progressDetail.textContent = `Sentence ${displayLine} / ${levelLines.length} · ${levelWordsDone} / ${levelTotalWords} words`;
+      }
+    }
+
+    function buildCopyPasteDOM() {
+      const isSelectAllMode = modeSelect.value === "selectall";
+      const box1Label = isSelectAllMode
+        ? "1. Copy From Here (Click First, Then Ctrl + A)"
+        : "1. Copy From Here (Highlight Text)";
+
+      promptBox.innerHTML = `
+        <div class="cp-stage ${isSelectAllMode ? "sentence-mode" : ""}">
+          <div class="cp-box" id="cpLeftBox">
+            <div class="cp-label">${box1Label}</div>
+            <div class="cp-text">
+              <span class="cp-source-wrap" id="cpSourceWrap"><span class="cp-source-text" id="cpSourceText"></span><span class="cp-caret left-caret" id="cpLeftCaret" style="display:none;"></span></span>
+            </div>
+          </div>
+          <div class="cp-middle">
+            <div class="cp-action-badge" id="cpBadge"></div>
+            <div class="cp-clipboard" id="cpClipboard"></div>
+          </div>
+          <div class="cp-box" id="cpRightBox">
+            <div class="cp-label">2. Paste Here (Click First)</div>
+            <div class="cp-text" id="cpRightText"></div>
+          </div>
+        </div>
+      `;
+
+      cpDom = {
+        leftBox: document.getElementById("cpLeftBox"),
+        sourceWrap: document.getElementById("cpSourceWrap"),
+        sourceText: document.getElementById("cpSourceText"),
+        leftCaret: document.getElementById("cpLeftCaret"),
+        badge: document.getElementById("cpBadge"),
+        clipboard: document.getElementById("cpClipboard"),
+        rightBox: document.getElementById("cpRightBox"),
+        rightText: document.getElementById("cpRightText")
+      };
+
+      // Mode 4 requires clicking Box 1 first to place cursor before Ctrl + A
+      cpDom.leftBox.addEventListener("click", () => {
+        if (modeSelect.value !== "selectall" || pausedForModal) return;
+        if (cpStep === "selectall" && !cpLeftFocused) {
+          cpLeftFocused = true;
+          hideWarning();
+          updateCopyPasteUI();
+        }
+      });
+
+      cpDom.rightBox.addEventListener("click", () => {
+        if (!isShortcutMode() || pausedForModal) return;
+
+        if (cpStep === "selectall") {
+          showWarning('⚠️ Click inside "1. Copy From Here" first to see the cursor, then press Ctrl + A!');
+          return;
+        }
+        if (cpStep === "copy") {
+          const msg = modeSelect.value === "selectall"
+            ? "⚠️ First press Ctrl + C to copy the sentence from Box 1!"
+            : "⚠️ First highlight the text in Box 1 and press Ctrl + C!";
+          showWarning(msg);
+          return;
+        }
+        if (cpStep === "paste") {
+          cpPasteFocused = true;
+          hideWarning();
+          updateCopyPasteUI();
+        }
+      });
+    }
+
+    function loadCopyPasteRound() {
+      if (!cpDom) buildCopyPasteDOM();
+      const item = cpItems[cpRoundIndex] || "";
+      cpDom.sourceText.textContent = item;
+      cpDom.sourceText.classList.remove("sa-selected");
+      cpDom.sourceWrap.classList.remove("sa-selected-wrap");
+      const sel = window.getSelection();
+      if (sel) sel.removeAllRanges();
+      updateCopyPasteUI();
+    }
+
+    function updateCopyPasteUI() {
+      if (!cpDom) return;
+      const mode = modeSelect.value;
+      const item = cpItems[cpRoundIndex] || "";
+      const isSelectAll = cpStep === "selectall";
+      const isCopy = cpStep === "copy";
+      const isPaste = cpStep === "paste";
+      const isWait = cpStep === "pasted_wait";
+
+      // Box 1 styling & left cursor visibility
+      if (mode === "selectall") {
+        if (isSelectAll && !cpLeftFocused) {
+          cpDom.leftBox.className = "cp-box clickable-box";
+          cpDom.leftCaret.style.display = "none";
+        } else if (isSelectAll && cpLeftFocused) {
+          cpDom.leftBox.className = "cp-box focused-box";
+          cpDom.leftCaret.style.display = "inline-block";
+        } else if (isCopy) {
+          cpDom.leftBox.className = "cp-box active-step";
+          cpDom.leftCaret.style.display = "none";
+        } else {
+          cpDom.leftBox.className = "cp-box";
+          cpDom.leftCaret.style.display = "none";
+        }
+
+        if (cpSourceHighlighted && isCopy) {
+          cpDom.sourceText.classList.add("sa-selected");
+          cpDom.sourceWrap.classList.add("sa-selected-wrap");
+        } else {
+          cpDom.sourceText.classList.remove("sa-selected");
+          cpDom.sourceWrap.classList.remove("sa-selected-wrap");
+        }
+      } else {
+        cpDom.leftBox.className = "cp-box" + (isCopy ? " active-step" : "");
+        cpDom.leftCaret.style.display = "none";
+        cpDom.sourceText.classList.remove("sa-selected");
+        cpDom.sourceWrap.classList.remove("sa-selected-wrap");
+      }
+
+      // Box 2 styling & content
+      if (isWait) {
+        cpDom.rightBox.className = "cp-box success-step";
+        cpDom.rightText.innerHTML = `<span class="pasted">${item}</span>`;
+      } else if (isPaste && cpPasteFocused) {
+        cpDom.rightBox.className = "cp-box focused-box";
+        cpDom.rightText.innerHTML = `<span class="cp-caret right-caret"></span><span class="placeholder">Press Ctrl + V</span>`;
+      } else if (isPaste) {
+        cpDom.rightBox.className = "cp-box clickable-box";
+        cpDom.rightText.innerHTML = `<span class="placeholder">Click here first...</span>`;
+      } else {
+        cpDom.rightBox.className = "cp-box";
+        cpDom.rightText.innerHTML = `<span class="placeholder">${mode === "selectall" ? "Select All &amp; Copy first..." : "Copy Box 1 first..."}</span>`;
+      }
+
+      // Middle badge & clipboard
+      let badgeText = "";
+      let isGoodBadge = false;
+
+      if (isWait) {
+        badgeText = "✅ Ctrl + V Pasted!";
+        isGoodBadge = true;
+      } else if (isSelectAll) {
+        if (!cpLeftFocused) {
+          badgeText = "1. Click Box 1";
+        } else {
+          badgeText = "2. Press Ctrl + A";
+          isGoodBadge = true;
+        }
+      } else if (isCopy) {
+        if (mode === "selectall") {
+          badgeText = "✅ Selected! Press Ctrl + C";
+          isGoodBadge = true;
+        } else if (cpSourceHighlighted) {
+          badgeText = "2. Press Ctrl + C";
+          isGoodBadge = true;
+        } else {
+          badgeText = "1. Highlight Text";
+        }
+      } else if (isPaste) {
+        if (!cpPasteFocused) {
+          badgeText = "✅ Copied! Click Box 2";
+        } else {
+          badgeText = mode === "selectall" ? "5. Press Ctrl + V" : "4. Press Ctrl + V";
+          isGoodBadge = true;
+        }
+      }
+
+      cpDom.badge.className = isGoodBadge ? "cp-action-badge good" : "cp-action-badge";
+      cpDom.badge.textContent = badgeText;
+
+      cpDom.clipboard.textContent = cpClipboard
+        ? `📋 Clipboard: "${cpClipboard}"`
+        : `📋 Clipboard: (empty)`;
+
+      updateProgressUI();
+      updateTargetHighlights(null);
+    }
+
+    function checkSourceSelection() {
+      if (modeSelect.value !== "copypaste" || !cpDom || cpStep !== "copy") return;
+      const sel = window.getSelection();
+      const target = cpItems[cpRoundIndex] || "";
+      let matched = false;
+
+      if (sel && !sel.isCollapsed) {
+        const insideLeft = cpDom.leftBox.contains(sel.anchorNode) && cpDom.leftBox.contains(sel.focusNode);
+        if (insideLeft && sel.toString().trim() === target) {
+          matched = true;
+        }
+      }
+
+      if (matched !== cpSourceHighlighted) {
+        cpSourceHighlighted = matched;
+        if (matched) hideWarning();
+        updateCopyPasteUI();
+      }
+    }
+
+    document.addEventListener("selectionchange", checkSourceSelection);
+
+    function renderPrompt() {
+      if (isShortcutMode()) {
+        loadCopyPasteRound();
+        return;
+      }
+
+      promptBox.innerHTML = "";
+      charSpans = [];
+
+      const tokens = currentText.split(" ");
+      tokens.forEach((word, wIdx) => {
+        const wordWrap = document.createElement("span");
+        wordWrap.className = "word";
+
+        for (let i = 0; i < word.length; i++) {
+          const span = document.createElement("span");
+          span.className = "char";
+          span.textContent = word[i];
+          const globalIdx = charSpans.length;
+          if (globalIdx < charIndex) span.classList.add("done");
+          else if (globalIdx === charIndex) span.classList.add("current");
+
+          wordWrap.appendChild(span);
+          charSpans.push(span);
+        }
+        promptBox.appendChild(wordWrap);
+
+        if (wIdx < tokens.length - 1) {
+          const spaceSpan = document.createElement("span");
+          spaceSpan.className = "char space";
+          spaceSpan.textContent = " ";
+          const globalIdx = charSpans.length;
+          if (globalIdx < charIndex) spaceSpan.classList.add("done");
+          else if (globalIdx === charIndex) spaceSpan.classList.add("current");
+
+          promptBox.appendChild(spaceSpan);
+          charSpans.push(spaceSpan);
+        }
+      });
+
+      updateProgressUI();
+      updateTargetHighlights(currentText[charIndex]);
+    }
+
+    function updateStatsUI() {
+      const elapsedSec = started ? Math.max((Date.now() - startTime) / 1000, 1) : 0;
+      const wpm = started ? Math.round((correctStrokes / 5) / (elapsedSec / 60)) : 0;
+      const acc = totalStrokes > 0 ? Math.round((correctStrokes / totalStrokes) * 100) : 100;
+
+      wordsVal.textContent = wordsDone;
+      wpmVal.textContent = isShortcutMode() ? "—" : wpm;
+      accVal.textContent = `${acc}%`;
+      comboVal.textContent = combo;
+      scoreVal.textContent = score;
+    }
+
+    function openModal(mode) {
+      pausedForModal = true;
+      modalMode = mode;
+      const acc = totalStrokes > 0 ? Math.round((correctStrokes / totalStrokes) * 100) : 100;
+
+      if (mode === "next") {
+        modalTitle.textContent = `🎉 Level ${level} Complete!`;
+        modalSub.textContent = "100% done! Ready for the next set?";
+        modalActionBtn.textContent = `Start Level ${level + 1} →`;
+      } else {
+        modalTitle.textContent = "🏆 Practice Summary";
+        modalSub.textContent = `Completed up to Level ${level}. Great effort!`;
+        modalActionBtn.textContent = "Practice Again";
+      }
+
+      document.getElementById("finalWords").textContent = wordsDone;
+      document.getElementById("finalAcc").textContent = `${acc}%`;
+      document.getElementById("finalCombo").textContent = maxCombo;
+      document.getElementById("finalScore").textContent = score;
+      resultModal.classList.add("show");
+    }
+
+    function startNextLevel() {
+      resultModal.classList.remove("show");
+      pausedForModal = false;
+      hideWarning();
+      level++;
+      setupLevelData();
+      renderPrompt();
+      refreshAllVisuals();
+    }
+
+    function resetGame() {
+      resultModal.classList.remove("show");
+      pausedForModal = false;
+      hideWarning();
+
+      level = 1;
+      started = false;
+      startTime = 0;
+      wordsDone = 0;
+      totalStrokes = 0;
+      correctStrokes = 0;
+      combo = 0;
+      maxCombo = 0;
+      score = 0;
+
+      setupLevelData();
+      renderPrompt();
+      refreshAllVisuals();
+      updateStatsUI();
+    }
+
+    // ==========================================
+    // 7. Shortcut Handler (Mode 3 & Mode 4)
+    // ==========================================
+    function triggerErrorShake() {
+      promptBox.classList.remove("shake");
+      void promptBox.offsetWidth;
+      promptBox.classList.add("shake");
+    }
+
+    function handleShortcutKey(e) {
+      if (e.repeat) return;
+      if (cpStep === "pasted_wait") return;
+
+      const mode = modeSelect.value;
+      const code = e.code || "";
+      const keyLower = e.key ? e.key.toLowerCase() : "";
+      const isCtrl = e.ctrlKey;
+
+      // Allow browser reload with Ctrl+R or F5
+      if ((isCtrl && keyLower === "r") || e.key === "F5") return;
+
+      // Prevent browser Select All / Copy / Paste from interfering
+      if (isCtrl || ["a", "c", "v"].includes(keyLower)) {
+        e.preventDefault();
+      }
+
+      if (e.key.length !== 1) return;
+
+      if (!started) {
+        started = true;
+        startTime = Date.now();
+      }
+
+      const physId = getPhysicalKeyId(e);
+      const ctrlKeyId = rightCtrlHeld ? "ctrl_r" : "ctrl_l";
+      const isA = code === "KeyA" || keyLower === "a";
+      const isC = code === "KeyC" || keyLower === "c";
+      const isV = code === "KeyV" || keyLower === "v";
+      const target = cpItems[cpRoundIndex] || "";
+
+      totalStrokes++;
+
+      if (cpStep === "selectall") {
+        // Must click inside Box 1 first to see the cursor
+        if (!cpLeftFocused) {
+          combo = 0;
+          playSound("bad");
+          flashKey(physId, false);
+          if (isCtrl) flashKey(ctrlKeyId, false);
+
+          showWarning('⚠️ Click inside "1. Copy From Here" box first so you see the cursor!');
+          triggerErrorShake();
+          updateStatsUI();
+          return;
+        }
+
+        if (isCtrl && isA) {
+          hideWarning();
+          correctStrokes++;
+          levelCharsDone++;
+          combo++;
+          if (combo > maxCombo) maxCombo = combo;
+          score += 20 + Math.min(combo * 2, 30);
+
+          playSound("good");
+          flashKey("a", true);
+          flashKey(ctrlKeyId, true);
+
+          try {
+            const range = document.createRange();
+            range.selectNodeContents(cpDom.sourceText);
+            const sel = window.getSelection();
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+          } catch (_) {}
+
+          cpSourceHighlighted = true;
+          cpStep = "copy";
+          updateCopyPasteUI();
+        } else {
+          combo = 0;
+          playSound("bad");
+          flashKey(physId, false);
+          if (isCtrl) flashKey(ctrlKeyId, false);
+
+          if (!isCtrl) {
+            showWarning(`❌ You pressed "${keyLower}" without Ctrl! Hold Ctrl + A together.`);
+          } else if (isC) {
+            showWarning(`⚠️ Select the whole sentence first! Hold Ctrl + A (Select All).`);
+          } else if (isV) {
+            showWarning(`⚠️ Clipboard is empty! Press Ctrl + A first, then Ctrl + C.`);
+          } else {
+            showWarning(`❌ You pressed Ctrl + ${keyLower.toUpperCase()}. Hold Ctrl + A to SELECT ALL!`);
+          }
+          triggerErrorShake();
+          updateCopyPasteUI();
+        }
+      } else if (cpStep === "copy") {
+        if (mode === "copypaste") {
+          checkSourceSelection();
+        }
+
+        if (!cpSourceHighlighted) {
+          combo = 0;
+          playSound("bad");
+          flashKey(physId, false);
+          if (isCtrl) flashKey(ctrlKeyId, false);
+
+          const sel = window.getSelection();
+          const partial = sel && !sel.isCollapsed && cpDom.leftBox.contains(sel.anchorNode);
+          if (partial) {
+            showWarning(`⚠️ Highlight the WHOLE text "${target}" in Box 1 before pressing Ctrl + C!`);
+          } else {
+            showWarning(`⚠️ Use your mouse to highlight "${target}" in Box 1 first!`);
+          }
+          triggerErrorShake();
+          updateStatsUI();
+          return;
+        }
+
+        if (isCtrl && isC) {
+          hideWarning();
+          correctStrokes++;
+          levelCharsDone++;
+          combo++;
+          if (combo > maxCombo) maxCombo = combo;
+          score += 20 + Math.min(combo * 2, 30);
+
+          playSound("good");
+          flashKey("c", true);
+          flashKey(ctrlKeyId, true);
+
+          const sel = window.getSelection();
+          if (sel) sel.removeAllRanges();
+
+          cpClipboard = target;
+          cpSourceHighlighted = false;
+          cpPasteFocused = false;
+          cpStep = "paste";
+          updateCopyPasteUI();
+        } else {
+          combo = 0;
+          playSound("bad");
+          flashKey(physId, false);
+          if (isCtrl) flashKey(ctrlKeyId, false);
+
+          if (!isCtrl) {
+            showWarning(`❌ You pressed "${keyLower}" without Ctrl! Hold Ctrl + C together.`);
+          } else if (isV) {
+            showWarning(`❌ Clipboard is empty! Press Ctrl + C to COPY first.`);
+          } else {
+            showWarning(`❌ You pressed Ctrl + ${keyLower.toUpperCase()}. Press Ctrl + C to COPY!`);
+          }
+          triggerErrorShake();
+          updateCopyPasteUI();
+        }
+      } else if (cpStep === "paste") {
+        if (!cpPasteFocused) {
+          combo = 0;
+          playSound("bad");
+          flashKey(physId, false);
+          if (isCtrl) flashKey(ctrlKeyId, false);
+
+          showWarning(`⚠️ Click inside "2. Paste Here" box first before pressing Ctrl + V!`);
+          triggerErrorShake();
+          updateStatsUI();
+          return;
+        }
+
+        if (isCtrl && isV) {
+          hideWarning();
+          correctStrokes++;
+          levelCharsDone++;
+          wordsDone++;
+          levelWordsDone++;
+          combo++;
+          if (combo > maxCombo) maxCombo = combo;
+          score += 20 + Math.min(combo * 2, 30);
+
+          playSound("good");
+          flashKey("v", true);
+          flashKey(ctrlKeyId, true);
+
+          cpStep = "pasted_wait";
+          updateCopyPasteUI();
+          updateStatsUI();
+
+          cpTransitionTimer = setTimeout(() => {
+            cpRoundIndex++;
+            if (cpRoundIndex >= cpItems.length) {
+              playSound("levelup");
+              openModal("next");
+              return;
+            }
+            cpStep = mode === "selectall" ? "selectall" : "copy";
+            cpLeftFocused = false;
+            cpSourceHighlighted = false;
+            cpPasteFocused = false;
+            cpClipboard = "";
+            loadCopyPasteRound();
+          }, 720);
+          return;
+        } else {
+          combo = 0;
+          playSound("bad");
+          flashKey(physId, false);
+          if (isCtrl) flashKey(ctrlKeyId, false);
+
+          if (!isCtrl) {
+            showWarning(`❌ You pressed "${keyLower}" without Ctrl! Hold Ctrl + V together.`);
+          } else if (isC) {
+            showWarning(`❌ Already copied! Now press Ctrl + V to PASTE.`);
+          } else {
+            showWarning(`❌ You pressed Ctrl + ${keyLower.toUpperCase()}. Press Ctrl + V to PASTE!`);
+          }
+          triggerErrorShake();
+          updateCopyPasteUI();
+        }
+      }
+
+      updateStatsUI();
+    }
+
+    // ==========================================
+    // 8. Sync Modifier & Key-Press States
+    // ==========================================
+    function syncModifierStates(e) {
+      if (typeof e.getModifierState === "function") {
+        capsLockOn = e.getModifierState("CapsLock");
+        numLockOn = e.getModifierState("NumLock");
+        scrollLockOn = e.getModifierState("ScrollLock");
+      }
+      if (typeof e.shiftKey === "boolean" && !e.shiftKey) {
+        leftShiftHeld = false;
+        rightShiftHeld = false;
+      }
+      if (typeof e.ctrlKey === "boolean" && !e.ctrlKey) {
+        leftCtrlHeld = false;
+        rightCtrlHeld = false;
+      }
+      refreshAllVisuals();
+    }
+
+    function getPhysicalKeyId(e) {
+      const code = e.code || "";
+      if (code === "NumpadAdd") return "num_+";
+      if (code === "NumpadSubtract") return "num_-";
+      if (code === "NumpadMultiply") return "num_*";
+      if (code === "NumpadDivide") return "num_/";
+      if (code === "NumpadDecimal") return "num_.";
+      if (code === "NumpadEnter") return "num_enter";
+      if (code.startsWith("Numpad") && code.length === 7) {
+        return "num_" + code.slice(6);
+      }
+      if (code === "ShiftLeft") return "shift_l";
+      if (code === "ShiftRight") return "shift_r";
+      if (code === "ControlLeft") return "ctrl_l";
+      if (code === "ControlRight") return "ctrl_r";
+      if (code === "CapsLock") return "caps";
+      if (code === "NumLock") return "numlock";
+      if (code === "ScrollLock") return "scrlk";
+      if (code.startsWith("Key") && code.length === 4) {
+        return code.slice(3).toLowerCase();
+      }
+      return e.key ? e.key.toLowerCase() : "";
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Shift") {
+        if (e.code === "ShiftRight") rightShiftHeld = true;
+        else leftShiftHeld = true;
+      } else if (e.key === "Control") {
+        if (e.code === "ControlRight") rightCtrlHeld = true;
+        else leftCtrlHeld = true;
+      } else if (e.key === "CapsLock") {
+        capsKeyHeld = true;
+      } else if (e.key === "NumLock") {
+        numLockKeyHeld = true;
+      }
+
+      syncModifierStates(e);
+
+      if (["Shift", "Control", "CapsLock", "NumLock", "ScrollLock"].includes(e.key)) {
+        if (e.key === "ScrollLock") flashKey("scrlk", true);
+        return;
+      }
+
+      if (pausedForModal) return;
+
+      if (isShortcutMode()) {
+        handleShortcutKey(e);
+        return;
+      }
+
+      if (["Alt", "Meta", "Tab"].includes(e.key)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === " " || e.code === "Space") {
+        e.preventDefault();
+      }
+
+      if (
+        modeSelect.value === "numpad" &&
+        e.code && e.code.startsWith("Numpad") &&
+        !numLockOn &&
+        e.key.length !== 1
+      ) {
+        playSound("bad");
+        showWarning("⚠️ Num Lock is OFF! Press Num Lock so the Number Pad types numbers.");
+        return;
+      }
+
+      if (e.key === "Process" || e.isComposing) {
+        showWarning("⚠️ Non-English IME detected. Please switch your keyboard to English (EN).");
+        return;
+      }
+
+      if (e.key.length !== 1) return;
+
+      if (!started) {
+        started = true;
+        startTime = Date.now();
+      }
+
+      const expectedChar = currentText[charIndex];
+      const typedChar = e.key;
+      const physId = getPhysicalKeyId(e);
+      totalStrokes++;
+
+      if (typedChar === expectedChar) {
+        hideWarning();
+        correctStrokes++;
+        levelCharsDone++;
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+        score += 10 + Math.min(combo, 30);
+
+        flashKey(physId, true);
+
+        if (expectedChar === " ") {
+          wordsDone++;
+          levelWordsDone++;
+        }
+
+        charIndex++;
+        if (charIndex >= currentText.length) {
+          wordsDone++;
+          levelWordsDone++;
+          lineIndex++;
+
+          if (lineIndex >= levelLines.length) {
+            levelCharsDone = levelTotalChars;
+            levelWordsDone = levelTotalWords;
+            renderPrompt();
+            updateStatsUI();
+            playSound("levelup");
+            openModal("next");
+            return;
+          }
+
+          currentText = levelLines[lineIndex];
+          charIndex = 0;
+        }
+
+        playSound("good");
+        renderPrompt();
+      } else {
+        combo = 0;
+        playSound("bad");
+        flashKey(physId, false);
+
+        const needsUpper = /[A-Z]/.test(expectedChar);
+        const needsLower = /[a-z]/.test(expectedChar);
+
+        if (needsUpper && typedChar.toLowerCase() === expectedChar.toLowerCase()) {
+          if (modeSelect.value === "capslock") {
+            showWarning(`💡 Press Caps Lock ON (watch the CAPS light turn green!) or hold Shift to type "${expectedChar}"!`);
+          } else {
+            showWarning(`💡 Hold Shift or turn Caps Lock ON to type capital "${expectedChar}"!`);
+          }
+        } else if (needsLower && typedChar.toLowerCase() === expectedChar) {
+          if (capsLockOn) {
+            showWarning(`💡 Caps Lock is ON! Press Caps Lock OFF to type lowercase "${expectedChar}"!`);
+          } else {
+            showWarning(`💡 Release Shift for lowercase "${expectedChar}"!`);
+          }
+        }
+
+        const curSpan = charSpans[charIndex];
+        if (curSpan) curSpan.classList.add("error");
+        triggerErrorShake();
+      }
+
+      updateStatsUI();
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "Shift") {
+        if (e.code === "ShiftRight") rightShiftHeld = false;
+        else leftShiftHeld = false;
+        if (!e.shiftKey) {
+          leftShiftHeld = false;
+          rightShiftHeld = false;
+        }
+      } else if (e.key === "Control") {
+        if (e.code === "ControlRight") rightCtrlHeld = false;
+        else leftCtrlHeld = false;
+        if (!e.ctrlKey) {
+          leftCtrlHeld = false;
+          rightCtrlHeld = false;
+        }
+      } else if (e.key === "CapsLock") {
+        capsKeyHeld = false;
+      } else if (e.key === "NumLock") {
+        numLockKeyHeld = false;
+      }
+      syncModifierStates(e);
+    });
+
+    window.addEventListener("mousedown", (e) => {
+      syncModifierStates(e);
+    });
+
+    window.addEventListener("blur", () => {
+      leftShiftHeld = false;
+      rightShiftHeld = false;
+      leftCtrlHeld = false;
+      rightCtrlHeld = false;
+      capsKeyHeld = false;
+      numLockKeyHeld = false;
+      refreshAllVisuals();
+    });
+
+    // UI Control Events
+    modeSelect.addEventListener("change", () => {
+      modeSelect.blur();
+      resetGame();
+    });
+
+    zoneToggle.addEventListener("click", () => {
+      showZones = !showZones;
+      zoneToggle.textContent = `Colors: ${showZones ? "ON" : "OFF"}`;
+      zoneToggle.classList.toggle("active", showZones);
+      refreshKeyColors();
+      zoneToggle.blur();
+    });
+
+    soundToggle.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundToggle.textContent = `Sound: ${soundOn ? "ON" : "OFF"}`;
+      soundToggle.classList.toggle("active", soundOn);
+      soundToggle.blur();
+    });
+
+    finishBtn.addEventListener("click", () => {
+      finishBtn.blur();
+      openModal("restart");
+    });
+
+    restartBtn.addEventListener("click", () => {
+      restartBtn.blur();
+      resetGame();
+    });
+
+    modalActionBtn.addEventListener("click", () => {
+      modalActionBtn.blur();
+      if (modalMode === "next") {
+        startNextLevel();
+      } else {
+        resetGame();
+      }
+    });
+
+    // Initialize
+    renderKeyboard();
+    resetGame();
+  </script>
+</body>
+</html>
