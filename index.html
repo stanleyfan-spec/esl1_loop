@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -690,7 +691,7 @@
       position: relative;
     }
 
-    /* Modals (Win, Sticker Book, Hero Sprite) */
+    /* Modals (Win, Sticker Book, Hero Swords) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -844,7 +845,7 @@
       color: #64748b;
     }
 
-    /* Sprite Sheet Hero Card */
+    /* Hero Swords Modal */
     .skin-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -852,72 +853,138 @@
       margin-top: 14px;
     }
 
-    .skin-card.custom-hero-card {
-      background: #fef9c3;
-      border: 4px solid #eab308;
-      border-radius: 20px;
-      padding: 14px 18px;
+    .armory-summary {
+      background: linear-gradient(135deg, #fef9c3, #fef3c7);
+      border: 3px solid #f59e0b;
+      border-radius: 18px;
+      padding: 10px 16px;
       display: flex;
-      flex-direction: row;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      box-shadow: 0 6px 14px rgba(234, 179, 8, 0.28);
     }
 
-    .custom-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .armory-summary-info {
+      text-align: left;
       flex: 1;
-      align-items: flex-start;
     }
 
-    .custom-btn-row {
+    .armory-stars {
+      font-size: 16px;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    .armory-equipped-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #1e293b;
+      margin-top: 2px;
+    }
+
+    .sword-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      min-width: min(460px, 80vw);
+    }
+
+    @media (max-width: 520px) {
+      .sword-grid { grid-template-columns: 1fr; }
+    }
+
+    .sword-card {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 12px;
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: transform 0.12s, border-color 0.15s;
     }
 
-    .upload-pill {
+    .sword-card.unlocked {
+      background: #ffffff;
+      border-color: #93c5fd;
+    }
+
+    .sword-card.equipped {
+      background: #f0fdf4;
+      border-color: #22c55e;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.22);
+    }
+
+    .sword-card.locked canvas {
+      filter: brightness(0) opacity(0.28);
+    }
+
+    .sword-icon-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sword-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sword-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .sword-action-btn {
       border: none;
-      border-radius: 10px;
-      padding: 7px 12px;
+      border-radius: 9px;
+      padding: 6px 12px;
       font-size: 13px;
       font-weight: 900;
       cursor: pointer;
-      background: #e2e8f0;
-      color: #1e293b;
-      box-shadow: 0 3px 0 #94a3b8;
-      display: flex;
-      align-items: center;
-      gap: 5px;
+      width: 100%;
     }
 
-    .upload-pill.ready {
-      background: #dcfce7;
-      color: #166534;
-      box-shadow: 0 3px 0 #4ade80;
-    }
-
-    .upload-pill:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #94a3b8;
-    }
-
-    .skin-name {
-      font-size: 17px;
-      font-weight: 900;
-      color: #1e293b;
-    }
-
-    .skin-badge {
-      font-size: 14px;
-      font-weight: 900;
-      padding: 3px 10px;
-      border-radius: 99px;
+    .sword-action-btn.is-equipped {
       background: #22c55e;
-      color: white;
+      color: #fff;
+      cursor: default;
+    }
+
+    .sword-action-btn.can-equip {
+      background: #3b82f6;
+      color: #fff;
+      box-shadow: 0 3px 0 #1d4ed8;
+    }
+
+    .sword-action-btn.can-unlock {
+      background: #f59e0b;
+      color: #fff;
+      box-shadow: 0 3px 0 #b45309;
+      animation: unlockPulse 1.3s infinite alternate;
+    }
+
+    .sword-action-btn.is-locked {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .sword-action-btn:active:not(.is-equipped) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.25);
+    }
+
+    @keyframes unlockPulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.03); filter: brightness(1.08); }
     }
 
     /* Toast Notification */
@@ -961,10 +1028,6 @@
 </head>
 <body>
 
-  <!-- Hidden File Inputs for Custom Knight Sprite Sheets -->
-  <input type="file" id="walkFileInput" accept="image/*" style="display:none" />
-  <input type="file" id="attackFileInput" accept="image/*" style="display:none" />
-
   <!-- Top Navigation -->
   <div class="top-bar">
     <div class="brand">
@@ -973,7 +1036,7 @@
     </div>
     <div class="level-pills" id="levelPills"></div>
     <div class="top-controls">
-      <button class="icon-toggle gold-btn" id="skinBtn" title="Hero Sprite">
+      <button class="icon-toggle gold-btn" id="skinBtn" title="Hero Swords">
         <span id="skinIconPreview">🛡️</span>
         <span id="totalStarsBadge">⭐0</span>
       </button>
@@ -1102,11 +1165,11 @@
     </div>
   </div>
 
-  <!-- Hero Sprite Modal -->
+  <!-- Hero Swords Modal -->
   <div class="modal-overlay" id="skinModal">
     <div class="modal-card" style="border-color: #f59e0b;">
       <button class="modal-close" id="closeSkinBtn">✕</button>
-      <div class="modal-title" style="color: #b45309;" id="skinModalTitle">🛡️ My Knight</div>
+      <div class="modal-title" style="color: #b45309;" id="skinModalTitle">⚔️ Hero Swords</div>
       <div class="skin-grid" id="skinGrid"></div>
     </div>
   </div>
@@ -1114,6 +1177,7 @@
   <!-- Toast Bubble -->
   <div class="toast-bubble" id="toastBubble"></div>
 
+  <script src="./hero.js"></script>
   <script>
     // ==========================================
     // 1. Web Audio Synthesizer
@@ -1519,65 +1583,35 @@
     ];
 
     // ==========================================
-    // 3. Game State & Auto-Load Repo Sprite Sheets
+    // 3. Game State & Sword Progress
     // ==========================================
     let currentLevelIdx = 0;
     let levelStars = {};
     let hintActive = false;
-    const customSprites = {
-      walkImg: null,
-      attackImg: null,
-      walkDataUrl: "",
-      attackDataUrl: "",
-      flipBase: false
-    };
 
-    function loadCustomSpriteFromDataUrl(kind, dataUrl) {
-      if (!dataUrl) return;
-      const img = new Image();
-      img.onload = () => {
-        if (kind === "walk") {
-          customSprites.walkImg = img;
-          customSprites.walkDataUrl = dataUrl;
-        } else {
-          customSprites.attackImg = img;
-          customSprites.attackDataUrl = dataUrl;
-        }
-        updateTopBadges();
-        if (document.getElementById("skinModal").classList.contains("show")) {
-          openHeroSpriteModal(true);
-        }
-      };
-      img.src = dataUrl;
-    }
+    const SWORD_CATALOG = [
+      { tier: 1, name: "Lv.1 Blue Sword", cost: 0 },
+      { tier: 2, name: "Lv.2 Fire Sword", cost: 6 },
+      { tier: 3, name: "Lv.3 Star Sword", cost: 15 },
+      { tier: 4, name: "Lv.4 Dragon Sword", cost: 27 }
+    ];
 
-    function tryLoadRepoSprite(kind, path) {
-      const img = new Image();
-      img.onload = () => {
-        if (kind === "walk" && !customSprites.walkImg) {
-          customSprites.walkImg = img;
-        } else if (kind === "attack" && !customSprites.attackImg) {
-          customSprites.attackImg = img;
-        }
-        updateTopBadges();
-      };
-      img.src = path;
-    }
-
-    let savedWalk = "";
-    let savedAttack = "";
+    let swordProgress = { unlocked: [1], equipped: 1 };
     try {
       levelStars = JSON.parse(localStorage.getItem("jungle_coding_stars_v3") || "{}");
-      customSprites.flipBase = localStorage.getItem("jungle_custom_flip") === "1";
-      savedWalk = localStorage.getItem("jungle_custom_walk") || "";
-      savedAttack = localStorage.getItem("jungle_custom_attack") || "";
+      const savedSwords = JSON.parse(localStorage.getItem("jungle_sword_progress_v1") || "null");
+      if (savedSwords && Array.isArray(savedSwords.unlocked)) {
+        swordProgress = savedSwords;
+        if (!swordProgress.unlocked.includes(1)) swordProgress.unlocked.unshift(1);
+        if (!swordProgress.unlocked.includes(swordProgress.equipped)) swordProgress.equipped = 1;
+      }
     } catch (e) {}
 
-    if (savedWalk) loadCustomSpriteFromDataUrl("walk", savedWalk);
-    else tryLoadRepoSprite("walk", "./knight_walk.png");
-
-    if (savedAttack) loadCustomSpriteFromDataUrl("attack", savedAttack);
-    else tryLoadRepoSprite("attack", "./knight_attack.png");
+    function saveSwordProgress() {
+      try {
+        localStorage.setItem("jungle_sword_progress_v1", JSON.stringify(swordProgress));
+      } catch (e) {}
+    }
 
     let blocksById = {};
     let rootIds = [];
@@ -2713,7 +2747,7 @@
     }
 
     // ==========================================
-    // 9. Shared Canvas Art (Monsters, Red Hearts, Sprite Sheet Hero)
+    // 9. Shared Canvas Art (Monsters, Red Hearts, Hero)
     // ==========================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -3211,119 +3245,9 @@
     }
 
     function drawHeroCharacter(c, hx, hy, cell, t, heroScale, hurtTimer, slashTimer, isWalking = false, facing = 1) {
-      c.save();
-      c.translate(hx, hy);
-      c.scale(heroScale, heroScale);
-      if (hurtTimer > 0) {
-        c.rotate(-Math.sin(hurtTimer * Math.PI) * 0.25);
+      if (window.HeroCharacter) {
+        window.HeroCharacter.draw(c, hx, hy, cell, t, heroScale, hurtTimer, slashTimer, isWalking, facing, swordProgress.equipped);
       }
-
-      if (customSprites.walkImg || customSprites.attackImg) {
-        const useAttack = slashTimer > 0 && customSprites.attackImg;
-        const img = useAttack ? customSprites.attackImg : (customSprites.walkImg || customSprites.attackImg);
-        const cols = 4;
-        const rows = 2;
-        let frame = 0;
-
-        if (useAttack) {
-          const progress = Math.min(0.999, Math.max(0, 1 - slashTimer));
-          frame = Math.floor(progress * 7);
-        } else if (customSprites.walkImg && isWalking) {
-          frame = Math.floor(t * 14) % 8;
-        } else {
-          frame = 0;
-        }
-
-        const sw = img.naturalWidth / cols;
-        const sh = img.naturalHeight / rows;
-        const col = frame % cols;
-        const row = Math.floor(frame / cols);
-        const sx = col * sw;
-        const sy = row * sh;
-
-        const aspect = sw / sh;
-        const dh = useAttack ? cell * 3.0 : cell * 1.6;
-        const dw = dh * aspect;
-        const drawY = useAttack ? -dh * 0.55 : -dh * 0.65;
-
-        const flipScale = (facing * (customSprites.flipBase ? -1 : 1)) < 0 ? -1 : 1;
-        c.save();
-        c.scale(flipScale, 1);
-        c.imageSmoothingEnabled = sw >= 100;
-        c.drawImage(img, sx, sy, sw, sh, -dw / 2, drawY, dw, dh);
-
-        if (hurtTimer > 0) {
-          c.fillStyle = "rgba(239, 68, 68, 0.42)";
-          c.beginPath();
-          c.arc(0, -dh * 0.12, Math.min(dw, dh) * 0.32, 0, Math.PI * 2);
-          c.fill();
-        }
-        c.restore();
-
-        if (hurtTimer > 0) {
-          c.font = `${Math.floor(cell * 0.22)}px sans-serif`;
-          c.textAlign = "center";
-          c.fillText("💫", 0, -cell * 0.36);
-        }
-        c.restore();
-        return;
-      }
-
-      // Fallback silhouette before sprite sheet is loaded
-      c.fillStyle = hurtTimer > 0 ? "#ef4444" : "#16a34a";
-      c.beginPath();
-      c.roundRect(-cell * 0.18, cell * 0.02, cell * 0.36, cell * 0.26, cell * 0.08);
-      c.fill();
-      c.fillStyle = "#fed7aa";
-      c.beginPath();
-      c.arc(0, -cell * 0.08, cell * 0.2, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "#d97706";
-      c.beginPath();
-      c.ellipse(0, -cell * 0.2, cell * 0.28, cell * 0.08, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "#f59e0b";
-      c.beginPath();
-      c.arc(0, -cell * 0.2, cell * 0.17, Math.PI, 0);
-      c.fill();
-
-      if (hurtTimer > 0) {
-        c.strokeStyle = "#dc2626";
-        c.lineWidth = Math.max(2, cell * 0.03);
-        c.beginPath();
-        c.moveTo(-cell * 0.1, -cell * 0.1);
-        c.lineTo(-cell * 0.04, -cell * 0.04);
-        c.moveTo(-cell * 0.04, -cell * 0.1);
-        c.lineTo(-cell * 0.1, -cell * 0.04);
-        c.moveTo(cell * 0.04, -cell * 0.1);
-        c.lineTo(cell * 0.1, -cell * 0.04);
-        c.moveTo(cell * 0.1, -cell * 0.1);
-        c.lineTo(cell * 0.04, -cell * 0.04);
-        c.stroke();
-      } else {
-        c.fillStyle = "#1e293b";
-        c.beginPath();
-        c.arc(-cell * 0.07, -cell * 0.06, cell * 0.032, 0, Math.PI * 2);
-        c.arc(cell * 0.07, -cell * 0.06, cell * 0.032, 0, Math.PI * 2);
-        c.fill();
-      }
-
-      c.save();
-      c.translate(cell * 0.22, cell * 0.05);
-      c.rotate(slashTimer > 0 ? slashTimer * Math.PI * 2 : 0.4);
-      c.fillStyle = "#e2e8f0";
-      c.fillRect(-3, -cell * 0.22, 6, cell * 0.22);
-      c.fillStyle = "#b45309";
-      c.fillRect(-7, -4, 14, 5);
-      c.restore();
-
-      if (hurtTimer > 0) {
-        c.font = `${Math.floor(cell * 0.22)}px sans-serif`;
-        c.textAlign = "center";
-        c.fillText("💫", 0, -cell * 0.36);
-      }
-
-      c.restore();
     }
 
     function drawLoop(timestamp) {
@@ -3450,7 +3374,7 @@
       });
 
       // 7. Hero Knight + Attack FX
-      const hasSprite = !!(customSprites.walkImg || customSprites.attackImg);
+      const hasSprite = true;
       const shakeX = h.bonkTimer > 0
         ? Math.sin(h.bonkTimer * 35) * 6
         : (h.hurtTimer > 0 ? Math.sin(h.hurtTimer * 45) * 8 - Math.sin(h.hurtTimer * Math.PI) * 10 : 0);
@@ -3543,14 +3467,21 @@
       if (previewCanvas && document.getElementById("skinModal").classList.contains("show")) {
         const pctx = previewCanvas.getContext("2d");
         pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-        drawHeroCharacter(pctx, 38, 44, 72, t, 0.72, 0, 0, true, 1);
+        drawHeroCharacter(pctx, 48, 56, 82, t, 0.78, 0, 0, true, 1);
+
+        if (window.HeroCharacter) {
+          document.querySelectorAll("canvas[data-sword-preview]").forEach((sc) => {
+            const tier = Number(sc.dataset.swordPreview);
+            window.HeroCharacter.drawSwordPreview(sc.getContext("2d"), tier, sc.width, sc.height, t);
+          });
+        }
       }
 
       requestAnimationFrame(drawLoop);
     }
 
     // ==========================================
-    // 10. Sticker Book & Sprite Sheet Hero Modal
+    // 10. Sticker Book & Hero Swords Modal
     // ==========================================
     function openStickerBook() {
       AudioSys.click();
@@ -3587,99 +3518,104 @@
 
     function openHeroSpriteModal(silent = false) {
       if (!silent) AudioSys.click();
-      document.getElementById("skinModalTitle").textContent = "🛡️ My Knight Sprite";
+      document.getElementById("skinModalTitle").textContent = "⚔️ Hero Swords";
       const grid = document.getElementById("skinGrid");
       grid.innerHTML = "";
 
-      const hasAnyCustom = !!(customSprites.walkImg || customSprites.attackImg);
-      const customCard = document.createElement("div");
-      customCard.className = "skin-card custom-hero-card";
+      const totalStars = getTotalStars();
+      const equippedInfo = SWORD_CATALOG.find(s => s.tier === swordProgress.equipped) || SWORD_CATALOG[0];
 
-      const customPreview = document.createElement("canvas");
-      customPreview.id = "customPreviewCanvas";
-      customPreview.width = 76;
-      customPreview.height = 76;
-      const cpctx = customPreview.getContext("2d");
-      drawHeroCharacter(cpctx, 38, 44, 72, 0, 0.72, 0, 0, true, 1);
+      const summary = document.createElement("div");
+      summary.className = "armory-summary";
 
-      const controlsCol = document.createElement("div");
-      controlsCol.className = "custom-controls";
+      const preview = document.createElement("canvas");
+      preview.id = "customPreviewCanvas";
+      preview.width = 96;
+      preview.height = 96;
+      drawHeroCharacter(preview.getContext("2d"), 48, 56, 82, 0, 0.78, 0, 0, true, 1);
 
-      const titleRow = document.createElement("div");
-      titleRow.style.display = "flex";
-      titleRow.style.alignItems = "center";
-      titleRow.style.gap = "10px";
-      titleRow.innerHTML = `<span class="skin-name">🛡️ My Knight</span>`;
+      const infoCol = document.createElement("div");
+      infoCol.className = "armory-summary-info";
+      infoCol.innerHTML = `
+        <div class="armory-stars">⭐ My Stars: ${totalStars}</div>
+        <div class="armory-equipped-name">Using: ${equippedInfo.name}</div>
+      `;
 
-      const statusBadge = document.createElement("span");
-      statusBadge.className = "skin-badge";
-      statusBadge.textContent = hasAnyCustom ? "✓ Active" : "Upload Sprite";
-      titleRow.appendChild(statusBadge);
+      summary.append(preview, infoCol);
+      grid.appendChild(summary);
 
-      const btnRow = document.createElement("div");
-      btnRow.className = "custom-btn-row";
+      const swordGrid = document.createElement("div");
+      swordGrid.className = "sword-grid";
 
-      const walkBtn = document.createElement("button");
-      walkBtn.className = `upload-pill ${customSprites.walkImg ? "ready" : ""}`;
-      walkBtn.textContent = customSprites.walkImg ? "✓ Walk (4×2)" : "📁 Walk (4×2)";
-      walkBtn.onclick = (e) => {
-        e.stopPropagation();
-        AudioSys.click();
-        document.getElementById("walkFileInput").click();
-      };
+      SWORD_CATALOG.forEach((sword) => {
+        const isUnlocked = swordProgress.unlocked.includes(sword.tier);
+        const isEquipped = swordProgress.equipped === sword.tier;
+        const canUnlock = !isUnlocked && totalStars >= sword.cost;
 
-      const atkBtn = document.createElement("button");
-      atkBtn.className = `upload-pill ${customSprites.attackImg ? "ready" : ""}`;
-      atkBtn.textContent = customSprites.attackImg ? "✓ Attack (4×2, 7f)" : "📁 Attack (4×2, 7f)";
-      atkBtn.onclick = (e) => {
-        e.stopPropagation();
-        AudioSys.click();
-        document.getElementById("attackFileInput").click();
-      };
+        const card = document.createElement("div");
+        card.className = `sword-card ${isEquipped ? "equipped" : (isUnlocked ? "unlocked" : "locked")}`;
 
-      const flipBtn = document.createElement("button");
-      flipBtn.className = `upload-pill ${customSprites.flipBase ? "ready" : ""}`;
-      flipBtn.textContent = customSprites.flipBase ? "↔️ Flip: ON" : "↔️ Flip: OFF";
-      flipBtn.title = "Flip sprite facing direction";
-      flipBtn.onclick = (e) => {
-        e.stopPropagation();
-        AudioSys.click();
-        customSprites.flipBase = !customSprites.flipBase;
-        try { localStorage.setItem("jungle_custom_flip", customSprites.flipBase ? "1" : "0"); } catch (err) {}
-        openHeroSpriteModal(true);
-      };
+        const iconBox = document.createElement("div");
+        iconBox.className = "sword-icon-box";
+        const iconCanvas = document.createElement("canvas");
+        iconCanvas.width = 56;
+        iconCanvas.height = 56;
+        iconCanvas.dataset.swordPreview = sword.tier;
+        if (window.HeroCharacter) {
+          window.HeroCharacter.drawSwordPreview(iconCanvas.getContext("2d"), sword.tier, 56, 56, 0);
+        }
+        iconBox.appendChild(iconCanvas);
 
-      btnRow.append(walkBtn, atkBtn, flipBtn);
-      controlsCol.append(titleRow, btnRow);
+        const info = document.createElement("div");
+        info.className = "sword-info";
 
-      customCard.append(customPreview, controlsCol);
-      grid.appendChild(customCard);
+        const title = document.createElement("div");
+        title.className = "sword-title";
+        title.textContent = sword.name;
 
+        const btn = document.createElement("button");
+        btn.className = "sword-action-btn";
+
+        if (isEquipped) {
+          btn.classList.add("is-equipped");
+          btn.textContent = "✓ Using";
+        } else if (isUnlocked) {
+          btn.classList.add("can-equip");
+          btn.textContent = "⚔️ Use";
+          btn.onclick = () => {
+            AudioSys.snap();
+            swordProgress.equipped = sword.tier;
+            saveSwordProgress();
+            openHeroSpriteModal(true);
+          };
+        } else if (canUnlock) {
+          btn.classList.add("can-unlock");
+          btn.textContent = `🔓 Unlock (${sword.cost}⭐)`;
+          btn.onclick = () => {
+            AudioSys.win();
+            swordProgress.unlocked.push(sword.tier);
+            swordProgress.equipped = sword.tier;
+            saveSwordProgress();
+            showToast(`✨ Unlocked ${sword.name}!`);
+            openHeroSpriteModal(true);
+          };
+        } else {
+          btn.classList.add("is-locked");
+          btn.textContent = `🔒 Need ${sword.cost} ⭐`;
+          btn.onclick = () => {
+            AudioSys.bonk();
+            showToast(`⭐ Need ${sword.cost - totalStars} more ⭐!`);
+          };
+        }
+
+        info.append(title, btn);
+        card.append(iconBox, info);
+        swordGrid.appendChild(card);
+      });
+
+      grid.appendChild(swordGrid);
       document.getElementById("skinModal").classList.add("show");
     }
-
-    function handleSpriteUpload(fileInputId, kind) {
-      document.getElementById(fileInputId).addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const dataUrl = ev.target.result;
-          loadCustomSpriteFromDataUrl(kind, dataUrl);
-          try {
-            localStorage.setItem(kind === "walk" ? "jungle_custom_walk" : "jungle_custom_attack", dataUrl);
-          } catch (err) {}
-          AudioSys.snap();
-          updateTopBadges();
-          showToast(kind === "walk" ? "🛡️ Walk Ready!" : "⚔️ Attack Ready!");
-        };
-        reader.readAsDataURL(file);
-        e.target.value = "";
-      });
-    }
-
-    handleSpriteUpload("walkFileInput", "walk");
-    handleSpriteUpload("attackFileInput", "attack");
 
     // ==========================================
     // 11. Button Controls
@@ -3763,4 +3699,3 @@
   </script>
 </body>
 </html>
-
