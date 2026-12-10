@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,12 +72,12 @@
 
     .level-pill {
       position: relative;
-      width: 36px;
+      width: 34px;
       height: 38px;
       border-radius: 10px;
       border: 2.5px solid #cbd5e1;
       background: #fff;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       color: #475569;
       cursor: pointer;
@@ -1042,7 +1040,7 @@
       </button>
       <button class="icon-toggle book-btn" id="bookBtn" title="Monster Stickers">
         <span>📖</span>
-        <span id="stickerCountBadge">0/15</span>
+        <span id="stickerCountBadge">0/20</span>
       </button>
       <button class="icon-toggle" id="speedBtn" title="Toggle Speed">🐢</button>
       <button class="icon-toggle" id="soundBtn" title="Toggle Sound">🔊</button>
@@ -1241,7 +1239,7 @@
     };
 
     // ==========================================
-    // 2. Monster Catalog & 15 Levels (with Pattern Hints)
+    // 2. Monster Catalog & 20 Levels (with Pattern Hints)
     // ==========================================
     const MONSTER_NAMES = {
       slime: "Moss Slime",
@@ -1258,7 +1256,12 @@
       croc: "Swamp Croc",
       scorp: "Gold Scorp",
       yeti: "Jungle Yeti",
-      dragon: "Flame Dragon"
+      dragon: "Flame Dragon",
+      mimic: "Treasure Mimic",
+      cyclops: "Jungle Cyclops",
+      hydra: "Swamp Hydra",
+      phoenix: "Ember Phoenix",
+      demonking: "Shadow Overlord"
     };
 
     const GRID_SIZE = 6;
@@ -1579,26 +1582,144 @@
           { count: 3, steps: ["attack"], color: "#ec4899" },
           { count: 1, steps: ["right"], color: "#f59e0b" }
         ]
+      },
+      {
+        par: 8,
+        monsterType: "mimic",
+        start: { x: 0, y: 0 },
+        goal: { x: 4, y: 4 },
+        orbs: [{ x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 1 }, { x: 4, y: 1 }],
+        monsters: [{ x: 2, y: 1, hp: 2 }, { x: 4, y: 2, hp: 2 }],
+        trees: [
+          [3,0],[4,0],[5,0],
+          [0,1],[1,1],[5,1],
+          [0,2],[1,2],[2,2],[3,2],[5,2],
+          [0,3],[1,3],[2,3],[3,3],[5,3],
+          [0,4],[1,4],[2,4],[3,4],[5,4],
+          [0,5],[1,5],[2,5],[3,5],[4,5],[5,5]
+        ],
+        hintPattern: [
+          { count: 2, steps: ["right", "right", "down", "attack", "attack"], color: "#8b5cf6" },
+          { count: 2, steps: ["down"], color: "#06b6d4" }
+        ]
+      },
+      {
+        par: 11,
+        monsterType: "cyclops",
+        start: { x: 0, y: 4 },
+        goal: { x: 4, y: 4 },
+        orbs: [{ x: 1, y: 0 }, { x: 3, y: 0 }, { x: 4, y: 3 }],
+        monsters: [
+          { x: 0, y: 3, hp: 1 }, { x: 0, y: 2, hp: 1 }, { x: 0, y: 1, hp: 1 }, { x: 0, y: 0, hp: 1 },
+          { x: 4, y: 1, hp: 2 }, { x: 4, y: 2, hp: 2 }
+        ],
+        trees: [
+          [5,0],
+          [1,1],[2,1],[3,1],[5,1],
+          [1,2],[2,2],[3,2],[5,2],
+          [1,3],[2,3],[3,3],[5,3],
+          [1,4],[2,4],[3,4],[5,4],
+          [0,5],[1,5],[2,5],[3,5],[4,5],[5,5]
+        ],
+        hintPattern: [
+          { count: 4, steps: ["up", "attack"], color: "#8b5cf6" },
+          { count: 4, steps: ["right"], color: "#f59e0b" },
+          { count: 2, steps: ["down", "attack", "attack"], color: "#06b6d4" },
+          { count: 2, steps: ["down"], color: "#f97316" }
+        ]
+      },
+      {
+        par: 10,
+        monsterType: "hydra",
+        start: { x: 0, y: 5 },
+        goal: { x: 4, y: 5 },
+        orbs: [{ x: 0, y: 3 }, { x: 0, y: 1 }, { x: 2, y: 1 }, { x: 4, y: 3 }],
+        monsters: [
+          { x: 0, y: 4, hp: 1 }, { x: 0, y: 2, hp: 1 },
+          { x: 4, y: 2, hp: 1 }, { x: 4, y: 4, hp: 1 }
+        ],
+        trees: [
+          [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
+          [5,1],
+          [1,2],[2,2],[3,2],[5,2],
+          [1,3],[2,3],[3,3],[5,3],
+          [1,4],[2,4],[3,4],[5,4],
+          [1,5],[2,5],[3,5],[5,5]
+        ],
+        hintPattern: [
+          { count: 2, steps: ["up", "attack", "up"], color: "#8b5cf6" },
+          { count: 4, steps: ["right"], color: "#06b6d4" },
+          { count: 2, steps: ["down", "attack", "down"], color: "#f97316" }
+        ]
+      },
+      {
+        par: 8,
+        monsterType: "phoenix",
+        start: { x: 0, y: 5 },
+        goal: { x: 5, y: 0 },
+        orbs: [{ x: 1, y: 5 }, { x: 2, y: 4 }, { x: 3, y: 3 }, { x: 4, y: 2 }, { x: 5, y: 1 }],
+        monsters: [{ x: 1, y: 4, hp: 2 }, { x: 2, y: 3, hp: 2 }, { x: 3, y: 2, hp: 2 }],
+        trees: [
+          [0,0],[1,0],[2,0],[3,0],[4,0],
+          [0,1],[1,1],[2,1],[3,1],
+          [0,2],[1,2],[2,2],[5,2],
+          [0,3],[1,3],[4,3],[5,3],
+          [0,4],[3,4],[4,4],[5,4],
+          [2,5],[3,5],[4,5],[5,5]
+        ],
+        hintPattern: [
+          { count: 3, steps: ["right", "up", "attack", "attack"], color: "#8b5cf6" },
+          { count: 2, steps: ["right", "up"], color: "#06b6d4" }
+        ]
+      },
+      {
+        par: 13,
+        monsterType: "demonking",
+        start: { x: 0, y: 0 },
+        goal: { x: 5, y: 5 },
+        orbs: [{ x: 1, y: 0 }, { x: 2, y: 1 }, { x: 2, y: 3 }, { x: 3, y: 4 }],
+        monsters: [
+          { x: 1, y: 1, hp: 2 }, { x: 2, y: 2, hp: 2 },
+          { x: 3, y: 3, hp: 1 }, { x: 4, y: 4, hp: 1 },
+          { x: 4, y: 5, hp: 4 }
+        ],
+        trees: [
+          [2,0],[3,0],[4,0],[5,0],
+          [0,1],[3,1],[4,1],[5,1],
+          [0,2],[1,2],[3,2],[4,2],[5,2],
+          [0,3],[1,3],[4,3],[5,3],
+          [0,4],[1,4],[2,4],[5,4],
+          [0,5],[1,5],[2,5],[3,5]
+        ],
+        hintPattern: [
+          { count: 2, steps: ["right", "down", "attack", "attack"], color: "#8b5cf6" },
+          { count: 2, steps: ["down", "right", "attack"], color: "#06b6d4" },
+          { count: 1, steps: ["down"], color: "#f59e0b" },
+          { count: 4, steps: ["attack"], color: "#ec4899" },
+          { count: 1, steps: ["right"], color: "#f97316" }
+        ]
       }
     ];
 
     // ==========================================
-    // 3. Game State & Sword Progress
+    // 3. Game State, Sword Progress & Saved Workspace Blocks
     // ==========================================
     let currentLevelIdx = 0;
     let levelStars = {};
+    let savedPrograms = {};
     let hintActive = false;
 
     const SWORD_CATALOG = [
       { tier: 1, name: "Lv.1 Blue Sword", cost: 0 },
-      { tier: 2, name: "Lv.2 Fire Sword", cost: 6 },
-      { tier: 3, name: "Lv.3 Star Sword", cost: 15 },
-      { tier: 4, name: "Lv.4 Dragon Sword", cost: 27 }
+      { tier: 2, name: "Lv.2 Fire Sword", cost: 15 },
+      { tier: 3, name: "Lv.3 Star Sword", cost: 30 },
+      { tier: 4, name: "Lv.4 Dragon Sword", cost: 45 }
     ];
 
     let swordProgress = { unlocked: [1], equipped: 1 };
     try {
       levelStars = JSON.parse(localStorage.getItem("jungle_coding_stars_v3") || "{}");
+      savedPrograms = JSON.parse(localStorage.getItem("jungle_saved_programs_v1") || "{}");
       const savedSwords = JSON.parse(localStorage.getItem("jungle_sword_progress_v1") || "null");
       if (savedSwords && Array.isArray(savedSwords.unlocked)) {
         swordProgress = savedSwords;
@@ -1611,6 +1732,33 @@
       try {
         localStorage.setItem("jungle_sword_progress_v1", JSON.stringify(swordProgress));
       } catch (e) {}
+    }
+
+    function saveCurrentLevelProgram() {
+      try {
+        savedPrograms[currentLevelIdx] = {
+          blocksById: JSON.parse(JSON.stringify(blocksById)),
+          rootIds: [...rootIds],
+          whenRunId: whenRunId,
+          nextBlockId: nextBlockId,
+          clickSpawnCount: clickSpawnCount
+        };
+        localStorage.setItem("jungle_saved_programs_v1", JSON.stringify(savedPrograms));
+      } catch (e) {}
+    }
+
+    function loadLevelProgram(idx) {
+      const saved = savedPrograms[idx];
+      if (saved && saved.blocksById && saved.blocksById[saved.whenRunId || 1]) {
+        blocksById = JSON.parse(JSON.stringify(saved.blocksById));
+        rootIds = [...(saved.rootIds || [1])];
+        whenRunId = saved.whenRunId || 1;
+        nextBlockId = saved.nextBlockId || 2;
+        clickSpawnCount = saved.clickSpawnCount || 0;
+        return true;
+      }
+      resetBlocksToWhenRun();
+      return false;
     }
 
     let blocksById = {};
@@ -1650,7 +1798,7 @@
       const total = getTotalStars();
       document.getElementById("skinIconPreview").textContent = "🛡️";
       document.getElementById("totalStarsBadge").textContent = `⭐${total}`;
-      document.getElementById("stickerCountBadge").textContent = `${getUnlockedStickerCount()}/15`;
+      document.getElementById("stickerCountBadge").textContent = `${getUnlockedStickerCount()}/${LEVELS.length}`;
     }
 
     function resetBlocksToWhenRun() {
@@ -1697,12 +1845,15 @@
     // ==========================================
     // 5. Level Initialization & Reset
     // ==========================================
-    function loadLevel(idx, clearProg = true) {
+    function loadLevel(idx, forceReset = false) {
       stopExecution();
       currentLevelIdx = idx;
       hintActive = false;
-      if (clearProg) {
+      if (forceReset) {
         resetBlocksToWhenRun();
+        saveCurrentLevelProgram();
+      } else {
+        loadLevelProgram(idx);
       }
       errorBlockId = null;
       activeExecBlockId = null;
@@ -1798,7 +1949,7 @@
 
         btn.onclick = () => {
           AudioSys.click();
-          loadLevel(idx, true);
+          loadLevel(idx, false);
         };
         container.appendChild(btn);
       });
@@ -1883,6 +2034,7 @@
           if (block.count > 2) {
             block.count--;
             AudioSys.click();
+            saveCurrentLevelProgram();
             renderWorkspace();
           }
         };
@@ -1901,6 +2053,7 @@
           if (block.count < 8) {
             block.count++;
             AudioSys.click();
+            saveCurrentLevelProgram();
             renderWorkspace();
           }
         };
@@ -2281,6 +2434,7 @@
           };
           rootIds.push(newId);
           AudioSys.click();
+          saveCurrentLevelProgram();
           renderWorkspace();
           updateHUD();
         } else if (dragState.blockIdOrType === whenRunId) {
@@ -2324,6 +2478,7 @@
       }
 
       dragState = null;
+      saveCurrentLevelProgram();
       renderWorkspace();
       updateHUD();
     }
@@ -2563,6 +2718,7 @@
 
     function handleWin() {
       stopExecution();
+      saveCurrentLevelProgram();
       renderWorkspace();
       AudioSys.win();
       const lvl = LEVELS[currentLevelIdx];
@@ -3187,6 +3343,200 @@
           drawMonsterEyes(c, 0, -cell * 0.05, cell, "#7f1d1d");
           break;
         }
+        case "mimic": {
+          const chomp = Math.abs(Math.sin(t * 5)) * cell * 0.05;
+          // 寶箱底座
+          c.fillStyle = "#92400e";
+          c.beginPath();
+          c.roundRect(-cell * 0.26, 0, cell * 0.52, cell * 0.24, cell * 0.05);
+          c.fill();
+          // 黑暗大嘴與尖牙
+          c.fillStyle = "#1e1b4b";
+          c.fillRect(-cell * 0.22, -cell * 0.06 - chomp, cell * 0.44, cell * 0.1 + chomp);
+          c.fillStyle = "#ffffff";
+          for (let tx = -2; tx <= 2; tx++) {
+            c.beginPath();
+            c.moveTo(tx * cell * 0.08 - cell * 0.03, cell * 0.02);
+            c.lineTo(tx * cell * 0.08, -cell * 0.05);
+            c.lineTo(tx * cell * 0.08 + cell * 0.03, cell * 0.02);
+            c.fill();
+          }
+          // 寶箱蓋與金邊
+          c.fillStyle = "#b45309";
+          c.beginPath();
+          c.roundRect(-cell * 0.27, -cell * 0.22 - chomp, cell * 0.54, cell * 0.18, cell * 0.06);
+          c.fill();
+          c.fillStyle = "#fbbf24";
+          c.fillRect(-cell * 0.27, -cell * 0.08 - chomp, cell * 0.54, cell * 0.045);
+          c.fillRect(-cell * 0.05, -cell * 0.06 - chomp, cell * 0.1, cell * 0.11);
+          // 閃亮紅眼
+          c.fillStyle = "#ef4444";
+          c.beginPath();
+          c.arc(-cell * 0.1, -cell * 0.02 - chomp * 0.5, cell * 0.04, 0, Math.PI * 2);
+          c.arc(cell * 0.1, -cell * 0.02 - chomp * 0.5, cell * 0.04, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+        case "cyclops": {
+          c.fillStyle = "#6366f1";
+          c.beginPath();
+          c.roundRect(-cell * 0.26, -cell * 0.22, cell * 0.52, cell * 0.48, cell * 0.14);
+          c.fill();
+          // 頭頂獨角
+          c.fillStyle = "#fde047";
+          c.beginPath();
+          c.moveTo(-cell * 0.07, -cell * 0.2);
+          c.lineTo(0, -cell * 0.39);
+          c.lineTo(cell * 0.07, -cell * 0.2);
+          c.closePath();
+          c.fill();
+          // 巨大單眼
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.arc(0, -cell * 0.05, cell * 0.13, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#f59e0b";
+          c.beginPath();
+          c.arc(0, -cell * 0.05, cell * 0.07, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#1e1b4b";
+          c.beginPath();
+          c.arc(0, -cell * 0.05, cell * 0.035, 0, Math.PI * 2);
+          c.fill();
+          // 獠牙嘴
+          c.fillStyle = "#1e1b4b";
+          c.fillRect(-cell * 0.14, cell * 0.12, cell * 0.28, cell * 0.06);
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.moveTo(-cell * 0.12, cell * 0.18);
+          c.lineTo(-cell * 0.09, cell * 0.1);
+          c.lineTo(-cell * 0.06, cell * 0.18);
+          c.moveTo(cell * 0.06, cell * 0.18);
+          c.lineTo(cell * 0.09, cell * 0.1);
+          c.lineTo(cell * 0.12, cell * 0.18);
+          c.fill();
+          break;
+        }
+        case "hydra": {
+          const sway = Math.sin(t * 6) * cell * 0.03;
+          // 底座身軀
+          c.fillStyle = "#0f766e";
+          c.beginPath();
+          c.ellipse(0, cell * 0.15, cell * 0.28, cell * 0.12, 0, 0, Math.PI * 2);
+          c.fill();
+          // 三條蛇頸與蛇頭
+          const heads = [
+            { x: -cell * 0.21, y: -cell * 0.12 + sway },
+            { x: 0, y: -cell * 0.22 - sway },
+            { x: cell * 0.21, y: -cell * 0.12 + sway }
+          ];
+          c.strokeStyle = "#14b8a6";
+          c.lineWidth = Math.max(4, cell * 0.09);
+          c.lineCap = "round";
+          heads.forEach((hd) => {
+            c.beginPath();
+            c.moveTo(0, cell * 0.12);
+            c.quadraticCurveTo(hd.x * 0.5, -cell * 0.02, hd.x, hd.y);
+            c.stroke();
+          });
+          heads.forEach((hd) => {
+            c.fillStyle = "#0d9488";
+            c.beginPath();
+            c.arc(hd.x, hd.y, cell * 0.1, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = "#fde047";
+            c.beginPath();
+            c.arc(hd.x - cell * 0.035, hd.y - cell * 0.02, cell * 0.025, 0, Math.PI * 2);
+            c.arc(hd.x + cell * 0.035, hd.y - cell * 0.02, cell * 0.025, 0, Math.PI * 2);
+            c.fill();
+          });
+          break;
+        }
+        case "phoenix": {
+          const flap = Math.sin(t * 9) * cell * 0.08;
+          // 火焰雙翼
+          c.fillStyle = "#f97316";
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.quadraticCurveTo(-cell * 0.28, -cell * 0.24 - flap, -cell * 0.38, cell * 0.04 - flap);
+          c.lineTo(-cell * 0.14, cell * 0.12);
+          c.fill();
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.quadraticCurveTo(cell * 0.28, -cell * 0.24 - flap, cell * 0.38, cell * 0.04 - flap);
+          c.lineTo(cell * 0.14, cell * 0.12);
+          c.fill();
+          // 尾羽
+          c.fillStyle = "#fde047";
+          c.beginPath();
+          c.moveTo(-cell * 0.1, cell * 0.14);
+          c.lineTo(0, cell * 0.32);
+          c.lineTo(cell * 0.1, cell * 0.14);
+          c.fill();
+          // 頭冠與身體
+          c.fillStyle = "#ef4444";
+          c.beginPath();
+          c.arc(0, 0, cell * 0.21, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#fde047";
+          c.beginPath();
+          c.moveTo(-cell * 0.08, -cell * 0.18);
+          c.lineTo(0, -cell * 0.36);
+          c.lineTo(cell * 0.08, -cell * 0.18);
+          c.fill();
+          drawMonsterEyes(c, 0, -cell * 0.04, cell * 0.9, "#7c2d12");
+          c.fillStyle = "#facc15";
+          c.beginPath();
+          c.moveTo(-cell * 0.04, cell * 0.04);
+          c.lineTo(0, cell * 0.12);
+          c.lineTo(cell * 0.04, cell * 0.04);
+          c.fill();
+          break;
+        }
+        case "demonking": {
+          const wing = Math.sin(t * 6) * cell * 0.05;
+          // 暗紫惡魔翅
+          c.fillStyle = "#4c1d95";
+          c.beginPath();
+          c.moveTo(-cell * 0.15, -cell * 0.04);
+          c.lineTo(-cell * 0.38, -cell * 0.24 - wing);
+          c.lineTo(-cell * 0.26, cell * 0.1);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(cell * 0.15, -cell * 0.04);
+          c.lineTo(cell * 0.38, -cell * 0.24 - wing);
+          c.lineTo(cell * 0.26, cell * 0.1);
+          c.closePath();
+          c.fill();
+          // 黑曜石鎧甲身軀
+          c.fillStyle = "#1e1b4b";
+          c.beginPath();
+          c.roundRect(-cell * 0.25, -cell * 0.2, cell * 0.5, cell * 0.45, cell * 0.12);
+          c.fill();
+          c.fillStyle = "#be123c";
+          c.beginPath();
+          c.roundRect(-cell * 0.14, -cell * 0.02, cell * 0.28, cell * 0.22, cell * 0.06);
+          c.fill();
+          // 魔王雙角與黃金王冠
+          c.fillStyle = "#facc15";
+          c.beginPath();
+          c.moveTo(-cell * 0.18, -cell * 0.18);
+          c.lineTo(-cell * 0.26, -cell * 0.38);
+          c.lineTo(-cell * 0.07, -cell * 0.2);
+          c.moveTo(cell * 0.18, -cell * 0.18);
+          c.lineTo(cell * 0.26, -cell * 0.38);
+          c.lineTo(cell * 0.07, -cell * 0.2);
+          c.fill();
+          c.fillRect(-cell * 0.12, -cell * 0.27, cell * 0.24, cell * 0.07);
+          // 發光血紅雙眼
+          c.fillStyle = "#ef4444";
+          c.beginPath();
+          c.arc(-cell * 0.09, -cell * 0.08, cell * 0.048, 0, Math.PI * 2);
+          c.arc(cell * 0.09, -cell * 0.08, cell * 0.048, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
       }
 
       if (hurtFlash) {
@@ -3645,6 +3995,7 @@
       if (isRunning) return;
       AudioSys.trash();
       resetBlocksToWhenRun();
+      saveCurrentLevelProgram();
       errorBlockId = null;
       resetStageOnly();
       renderWorkspace();
@@ -3690,11 +4041,11 @@
     document.getElementById("modalNextBtn").addEventListener("click", () => {
       AudioSys.click();
       if (currentLevelIdx < LEVELS.length - 1) {
-        loadLevel(currentLevelIdx + 1, true);
+        loadLevel(currentLevelIdx + 1, false);
       }
     });
 
-    loadLevel(0, true);
+    loadLevel(0, false);
     requestAnimationFrame(drawLoop);
   </script>
 </body>
