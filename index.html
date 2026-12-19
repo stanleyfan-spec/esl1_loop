@@ -26,11 +26,13 @@
     .level-pill.active { background: #fef08a; border-color: #eab308; color: #854d0e; transform: scale(1.08); box-shadow: 0 3px 8px rgba(234, 179, 8, 0.4); }
     .level-pill.completed { background: #dcfce7; border-color: #22c55e; color: #166534; }
     .level-pill .mini-stars { font-size: 7px; line-height: 1; margin-top: 1px; letter-spacing: -1.5px; }
-    .top-controls { display: flex; gap: 7px; flex-shrink: 0; align-items: center; }
+    .top-controls { display: flex; gap: 7px; flex-shrink: 0; align-items: center; flex-wrap: wrap; }
     .icon-toggle { height: 38px; min-width: 38px; padding: 0 8px; border-radius: 10px; border: none; background: #e2e8f0; font-size: 18px; font-weight: 900; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 3px 0 #94a3b8; transition: transform 0.1s; }
+    .icon-toggle.hero-btn { background: #dcfce7; color: #166534; box-shadow: 0 3px 0 #22c55e; font-size: 14px; padding: 0 10px 0 6px; }
     .icon-toggle.gold-btn { background: #fef3c7; color: #92400e; box-shadow: 0 3px 0 #f59e0b; font-size: 15px; }
     .icon-toggle.pet-btn { background: #e0f2fe; color: #0369a1; box-shadow: 0 3px 0 #38bdf8; font-size: 15px; }
     .icon-toggle.book-btn { background: #ede9fe; color: #5b21b6; box-shadow: 0 3px 0 #8b5cf6; font-size: 15px; }
+    .icon-toggle.reset-btn { background: #fee2e2; color: #b91c1c; box-shadow: 0 3px 0 #f87171; font-size: 14px; }
     .icon-toggle.ready-glow { outline: 3px solid #facc15; animation: unlockPulse 1.2s infinite alternate; }
     .icon-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 #94a3b8; }
     .main-container { width: 100%; max-width: 1320px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: stretch; }
@@ -94,15 +96,19 @@
     .prog-block svg { width: 32px; height: 32px; pointer-events: none; }
     .prog-block.executing { transform: scale(1.08) translateX(6px); outline: 4px solid #fde047; box-shadow: 0 0 20px #facc15; z-index: 500 !important; }
     .prog-block.error-block { outline: 4px solid #ef4444; animation: shake 0.4s; z-index: 500 !important; }
-    .repeat-block { display: flex; flex-direction: column; align-items: flex-start; position: relative; flex-shrink: 0; }
-    .repeat-header { background: var(--purple-btn); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18); border-radius: 10px 14px 14px 0; padding: 6px 16px 6px 14px; min-width: 165px; height: 48px; display: flex; align-items: center; gap: 8px; color: white; position: relative; cursor: grab; touch-action: none; z-index: 3; }
+
+    .repeat-block { --rep-bg: #8b5cf6; display: flex; flex-direction: column; align-items: flex-start; position: relative; flex-shrink: 0; width: max-content; }
+    .repeat-block .repeat-block { --rep-bg: #6366f1; }
+    .repeat-block .repeat-block .repeat-block { --rep-bg: #4338ca; }
+    .repeat-header { background: var(--rep-bg); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18); border-radius: 10px 14px 14px 0; padding: 6px 16px 6px 14px; min-width: 165px; width: 100%; height: 48px; display: flex; align-items: center; gap: 8px; color: white; position: relative; cursor: grab; touch-action: none; z-index: 3; }
     .repeat-header::after { left: 44px; }
     .repeat-header svg { width: 26px; height: 26px; flex-shrink: 0; pointer-events: none; }
     .count-btn { width: 26px; height: 26px; border-radius: 7px; border: none; background: rgba(255, 255, 255, 0.25); color: white; font-size: 18px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; }
     .count-btn:hover { background: rgba(255, 255, 255, 0.42); }
     .count-num { font-size: 20px; font-weight: 900; min-width: 20px; text-align: center; }
-    .repeat-body { border-left: 20px solid var(--purple-btn); padding: 4px 0 4px 2px; min-height: 30px; min-width: 155px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: rgba(139, 92, 246, 0.08); border-radius: 0 10px 10px 0; }
-    .repeat-footer { width: 150px; height: 22px; background: var(--purple-btn); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.2); border-radius: 0 10px 10px 10px; position: relative; }
+    .repeat-body { border-left: 20px solid var(--rep-bg); padding: 4px 0 4px 2px; min-height: 30px; min-width: 155px; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: rgba(139, 92, 246, 0.08); border-radius: 0 10px 10px 0; }
+    .repeat-footer { min-width: 150px; width: 100%; height: 22px; background: var(--rep-bg); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.2); border-radius: 0 10px 10px 10px; position: relative; }
+
     .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none; align-items: center; justify-content: center; z-index: 900; backdrop-filter: blur(4px); }
     .modal-overlay.show { display: flex; }
     .modal-card { background: #ffffff; border-radius: 28px; padding: 26px 34px; text-align: center; border: 7px solid #fbbf24; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-width: 92vw; max-height: 90vh; overflow-y: auto; position: relative; }
@@ -117,6 +123,26 @@
     .modal-btn.replay { background: var(--yellow-btn); box-shadow: 0 5px 0 var(--yellow-shadow); }
     .modal-btn.next { background: var(--green-btn); box-shadow: 0 5px 0 var(--green-shadow); }
     .modal-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+
+    .hero-select-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 16px; margin-top: 16px; }
+    @media (max-width: 520px) { .hero-select-grid { grid-template-columns: 1fr; } }
+    .hero-select-card { background: #f8fafc; border: 4px solid #cbd5e1; border-radius: 22px; padding: 14px 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform 0.15s, border-color 0.15s, background 0.15s; }
+    .hero-select-card:hover { transform: translateY(-4px); border-color: #60a5fa; background: #eff6ff; }
+    .hero-select-card.selected { border-color: #22c55e; background: #f0fdf4; box-shadow: 0 6px 18px rgba(34, 197, 94, 0.25); }
+    .hero-preview-box { width: 120px; height: 120px; border-radius: 20px; background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%); border: 3px solid #86efac; display: flex; align-items: center; justify-content: center; }
+    .hero-card-name { font-size: 19px; font-weight: 900; color: #1e293b; }
+    .hero-card-tag { font-size: 12px; font-weight: 800; color: #475569; background: #e2e8f0; padding: 3px 10px; border-radius: 999px; }
+    .hero-select-card.selected .hero-card-tag { background: #22c55e; color: #fff; }
+    .hero-pick-btn { width: 100%; border: none; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 900; background: #3b82f6; color: #fff; box-shadow: 0 4px 0 #1d4ed8; cursor: pointer; }
+    .hero-select-card.selected .hero-pick-btn { background: #22c55e; box-shadow: 0 4px 0 #15803d; }
+
+    .reset-desc { font-size: 15px; font-weight: 700; color: #475569; margin: 12px auto 20px; max-width: 360px; line-height: 1.5; }
+    .reset-actions { display: flex; gap: 14px; justify-content: center; }
+    .reset-action-btn { min-width: 130px; height: 48px; padding: 0 18px; border: none; border-radius: 14px; font-size: 16px; font-weight: 900; cursor: pointer; color: #fff; }
+    .reset-action-btn.cancel { background: #64748b; box-shadow: 0 4px 0 #475569; }
+    .reset-action-btn.danger { background: #ef4444; box-shadow: 0 4px 0 #b91c1c; }
+    .reset-action-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+
     .sticker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 16px; }
     @media (max-width: 680px) { .sticker-grid { grid-template-columns: repeat(3, 1fr); } }
     .sticker-card { background: #f8fafc; border: 3px solid #cbd5e1; border-radius: 16px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 116px; }
@@ -161,11 +187,16 @@
     <div class="brand"><span>🌴</span><span>Jungle Adventure</span></div>
     <div class="level-pills" id="levelPills"></div>
     <div class="top-controls">
+      <button class="icon-toggle hero-btn" id="heroSwitchBtn" title="Switch Hero">
+        <canvas id="topHeroMiniCanvas" width="28" height="28"></canvas>
+        <span id="topHeroLabel">Hero 1</span>
+      </button>
       <button class="icon-toggle gold-btn" id="skinBtn" title="Hero Swords"><span id="skinIconPreview">🛡️</span><span id="totalStarsBadge">⭐0</span></button>
       <button class="icon-toggle pet-btn" id="petBtn" title="Hero Pets"><span>🐾</span><span id="totalOrbsBadge">🔮0</span></button>
       <button class="icon-toggle book-btn" id="bookBtn" title="Monster Stickers"><span>📖</span><span id="stickerCountBadge">0/20</span></button>
       <button class="icon-toggle" id="speedBtn" title="Toggle Speed">🐢</button>
       <button class="icon-toggle" id="soundBtn" title="Toggle Sound">🔊</button>
+      <button class="icon-toggle reset-btn" id="resetProgressBtn" title="Reset All Progress">♻️ Reset</button>
     </div>
   </div>
   <div class="main-container">
@@ -204,6 +235,34 @@
       </div>
     </div>
   </div>
+
+  <!-- 選角彈窗 -->
+  <div class="modal-overlay" id="heroSelectModal">
+    <div class="modal-card" style="border-color: #22c55e;">
+      <button class="modal-close" id="closeHeroSelectBtn">✕</button>
+      <div class="modal-title" style="color: #15803d;">⚔️ Choose Your Hero</div>
+      <div style="font-size: 14px; font-weight: 800; color: #64748b; margin-top: 4px;">Pick a character to play! (You can switch anytime)</div>
+      <div class="hero-select-grid" id="heroSelectGrid"></div>
+    </div>
+  </div>
+
+  <!-- Reset 確認彈窗 -->
+  <div class="modal-overlay" id="resetModal">
+    <div class="modal-card" style="border-color: #ef4444;">
+      <button class="modal-close" id="closeResetBtn">✕</button>
+      <div style="font-size: 54px;">⚠️</div>
+      <div class="modal-title" style="color: #b91c1c;">Reset All Progress?</div>
+      <div class="reset-desc">
+        This will erase all cleared levels, ⭐ stars, 🔮 blue orbs, ⚔️ swords, 🐾 pets, 💡 hints, and saved blocks.<br />
+        Are you sure you want to reset?
+      </div>
+      <div class="reset-actions">
+        <button class="reset-action-btn cancel" id="cancelResetBtn">Cancel</button>
+        <button class="reset-action-btn danger" id="confirmResetBtn">Yes, Reset!</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="winModal">
     <div class="modal-card">
       <div style="font-size: 60px;">🏆</div>
@@ -220,7 +279,19 @@
   <div class="modal-overlay" id="skinModal"><div class="modal-card" style="border-color: #f59e0b;"><button class="modal-close" id="closeSkinBtn">✕</button><div class="modal-title" style="color: #b45309;" id="skinModalTitle">⚔️ Hero Swords</div><div class="skin-grid" id="skinGrid"></div></div></div>
   <div class="modal-overlay" id="petModal"><div class="modal-card" style="border-color: #0284c7;"><button class="modal-close" id="closePetBtn">✕</button><div class="modal-title" style="color: #0369a1;">🐾 Hero Pets</div><div class="skin-grid" id="petGrid"></div></div></div>
   <div class="toast-bubble" id="toastBubble"></div>
+
+  <!-- 分別載入 hero.js 與 hero2.js，避免同名全域變數互相覆蓋 -->
   <script src="./hero.js"></script>
+  <script>
+    window.Hero1Character = window.HeroCharacter || null;
+    window.HeroCharacter = null;
+  </script>
+  <script src="./hero2.js"></script>
+  <script>
+    window.Hero2Character = window.HeroCharacter2 || window.Hero2Character || window.HeroCharacter || window.Hero1Character;
+    window.HeroCharacter = window.Hero1Character;
+  </script>
+
   <script>
     const AudioSys = {
       ctx: null, enabled: true,
@@ -263,6 +334,11 @@
       cyclops: "Jungle Cyclops", hydra: "Swamp Hydra", phoenix: "Ember Phoenix", demonking: "Shadow Overlord"
     };
 
+    const HERO_CATALOG = [
+      { id: "hero1", name: "Hero 1", subtitle: "hero.js" },
+      { id: "hero2", name: "Hero 2", subtitle: "hero2.js" }
+    ];
+
     const GRID_SIZE = 6;
     const LEVELS = [
       { par: 5, monsterType: "slime", start: { x: 1, y: 3 }, goal: { x: 3, y: 1 }, orbs: [{ x: 2, y: 3 }], monsters: [{ x: 3, y: 3, hp: 1 }], trees: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[2,1],[4,1],[5,1],[0,2],[1,2],[2,2],[4,2],[5,2],[0,3],[4,3],[5,3],[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]], hintPattern: [{ count: 2, steps: ["right"], color: "#8b5cf6" }, { count: 1, steps: ["attack"], color: "#f59e0b" }, { count: 2, steps: ["up"], color: "#06b6d4" }] },
@@ -290,6 +366,7 @@
     let currentLevelIdx = 0, levelStars = {}, savedPrograms = {}, hintActive = false;
     const MAX_HINTS = 5;
     let hintProgress = { remaining: MAX_HINTS, unlockedLevels: [] };
+    let selectedHeroId = "hero1";
 
     const SWORD_CATALOG = [
       { tier: 1, name: "Lv.1 Blue Sword", cost: 0 },
@@ -304,6 +381,7 @@
     ];
     let swordProgress = { unlocked: [1], equipped: 1 };
     let petProgress = { totalOrbs: 0, unlocked: [], equipped: null, claimedOrbs: [] };
+
     try {
       levelStars = JSON.parse(localStorage.getItem("jungle_coding_stars_v3") || "{}");
       savedPrograms = JSON.parse(localStorage.getItem("jungle_saved_programs_v1") || "{}");
@@ -313,14 +391,27 @@
       if (ss && Array.isArray(ss.unlocked)) { swordProgress = ss; if (!swordProgress.unlocked.includes(1)) swordProgress.unlocked.unshift(1); if (!swordProgress.unlocked.includes(swordProgress.equipped)) swordProgress.equipped = 1; }
       const sp = JSON.parse(localStorage.getItem("jungle_pet_progress_v1") || "null");
       if (sp && Array.isArray(sp.unlocked)) petProgress = { totalOrbs: Number(sp.totalOrbs) || 0, unlocked: sp.unlocked, equipped: sp.equipped || null, claimedOrbs: Array.isArray(sp.claimedOrbs) ? sp.claimedOrbs : [] };
+      const sh = localStorage.getItem("jungle_selected_hero_v1");
+      if (sh === "hero1" || sh === "hero2") selectedHeroId = sh;
     } catch (e) {}
 
     function saveHintProgress() { try { localStorage.setItem("jungle_hints_v1", JSON.stringify(hintProgress)); } catch (e) {} }
     function saveSwordProgress() { try { localStorage.setItem("jungle_sword_progress_v1", JSON.stringify(swordProgress)); } catch (e) {} }
     function savePetProgress() { try { localStorage.setItem("jungle_pet_progress_v1", JSON.stringify(petProgress)); } catch (e) {} }
+    function saveSelectedHero() { try { localStorage.setItem("jungle_selected_hero_v1", selectedHeroId); } catch (e) {} }
+
+    function getHeroModuleById(id) {
+      if (id === "hero2" && window.Hero2Character) return window.Hero2Character;
+      return window.Hero1Character || window.HeroCharacter;
+    }
+    function getActiveHeroModule() {
+      return getHeroModuleById(selectedHeroId);
+    }
+
     function addBlueOrb(count = 1) {
+      const prevOrbs = petProgress.totalOrbs;
       petProgress.totalOrbs += count; savePetProgress(); updateTopBadges();
-      const newlyReady = PET_CATALOG.find(p => !petProgress.unlocked.includes(p.id) && petProgress.totalOrbs === p.cost);
+      const newlyReady = PET_CATALOG.find(p => !petProgress.unlocked.includes(p.id) && prevOrbs < p.cost && petProgress.totalOrbs >= p.cost);
       if (newlyReady) showToast(`🐾 Pet Ready! Open 🐾`);
     }
     function saveCurrentLevelProgram() {
@@ -340,7 +431,7 @@
     }
 
     let blocksById = {}, rootIds = [], whenRunId = 1, nextBlockId = 2, clickSpawnCount = 0;
-    let isRunning = false, stopRequested = false, stageDirty = false, speedFast = false, activeExecBlockId = null, errorBlockId = null;
+    let isRunning = false, currentRunToken = 0, stageDirty = false, speedFast = false, activeExecBlockId = null, errorBlockId = null;
     let stepSession = { active: false, steps: [], index: 0 }, stepBusy = false;
 
     function setPlayBtnMode(mode) {
@@ -371,6 +462,7 @@
       document.getElementById("stickerCountBadge").textContent = `${getUnlockedStickerCount()}/${LEVELS.length}`;
       document.getElementById("skinBtn").classList.toggle("ready-glow", SWORD_CATALOG.some(s => !swordProgress.unlocked.includes(s.tier) && totalStars >= s.cost));
       document.getElementById("petBtn").classList.toggle("ready-glow", PET_CATALOG.some(p => !petProgress.unlocked.includes(p.id) && petProgress.totalOrbs >= p.cost));
+      document.getElementById("topHeroLabel").textContent = selectedHeroId === "hero2" ? "Hero 2" : "Hero 1";
     }
     function resetBlocksToWhenRun() { blocksById = { 1: { id: 1, type: "when_run", x: 24, y: 18, next: null, inner: null } }; whenRunId = 1; rootIds = [1]; nextBlockId = 2; clickSpawnCount = 0; }
 
@@ -414,15 +506,19 @@
       stageDirty = false; setPlayBtnMode("run"); updateHUD();
     }
 
-    function countConnectedBlocks() {
-      let count = 0, curId = blocksById[whenRunId] ? blocksById[whenRunId].next : null;
+    // 遞迴計算積木數（支援 Nested Loop）
+    function countChainBlocks(startId) {
+      let count = 0, curId = startId;
       while (curId !== null) {
         const b = blocksById[curId]; if (!b) break;
         count += 1;
-        if (b.type === "repeat") { let innerId = b.inner; while (innerId !== null) { const c = blocksById[innerId]; if (!c) break; count += 1; innerId = c.next; } }
+        if (b.type === "repeat") count += countChainBlocks(b.inner);
         curId = b.next;
       }
       return count;
+    }
+    function countConnectedBlocks() {
+      return countChainBlocks(blocksById[whenRunId] ? blocksById[whenRunId].next : null);
     }
 
     function updateHUD() {
@@ -459,7 +555,6 @@
       set.add(id); if (b.inner !== null) collectSubtreeIds(b.inner, set); if (b.next !== null) collectSubtreeIds(b.next, set);
       return set;
     }
-    function subtreeHasRepeat(id) { for (const bid of collectSubtreeIds(id)) { if (blocksById[bid] && blocksById[bid].type === "repeat") return true; } return false; }
     function deleteSubtree(id) {
       if (id === whenRunId) return;
       const ids = collectSubtreeIds(id), pInfo = findParent(id);
@@ -513,7 +608,7 @@
         let curId = rid, childZ = 200;
         while (curId !== null && blocksById[curId]) { stackEl.appendChild(buildBlockDOM(blocksById[curId], childZ--)); curId = blocksById[curId].next; }
         inner.appendChild(stackEl);
-        maxRight = Math.max(maxRight, rootBlock.x + 240); maxBottom = Math.max(maxBottom, rootBlock.y + stackEl.offsetHeight + 80);
+        maxRight = Math.max(maxRight, rootBlock.x + stackEl.offsetWidth + 80); maxBottom = Math.max(maxBottom, rootBlock.y + stackEl.offsetHeight + 80);
       });
       inner.style.width = `${maxRight}px`; inner.style.height = `${maxBottom}px`;
       const activeEl = inner.querySelector(".executing"); if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -522,7 +617,7 @@
     let dragState = null;
     function computeSnapTargets(dragRootId) {
       const ws = document.getElementById("workspace"), wsRect = ws.getBoundingClientRect(), sLeft = ws.scrollLeft, sTop = ws.scrollTop;
-      const draggedIds = collectSubtreeIds(dragRootId), dragRoot = blocksById[dragRootId], dragHasRepeat = subtreeHasRepeat(dragRootId), targets = [];
+      const draggedIds = collectSubtreeIds(dragRootId), dragRoot = blocksById[dragRootId], targets = [];
       if (dragRoot.type === "when_run") return targets;
       for (const key in blocksById) {
         const b = blocksById[key]; if (draggedIds.has(b.id)) continue;
@@ -531,7 +626,8 @@
           const r = bottomEl.getBoundingClientRect();
           targets.push({ snapType: "next", targetId: b.id, notchX: r.left - wsRect.left + sLeft + 36, notchY: r.bottom - wsRect.top + sTop, previewX: r.left - wsRect.left + sLeft, previewY: r.bottom - wsRect.top + sTop - 2, previewW: 140 });
         }
-        if (b.type === "repeat" && !dragHasRepeat) {
+        // 允許 Repeat 積木內再放入 Repeat（Nested Loop）
+        if (b.type === "repeat") {
           const headerEl = document.querySelector(`[data-repeat-header-for="${b.id}"]`);
           if (headerEl) {
             const r = headerEl.getBoundingClientRect();
@@ -652,19 +748,31 @@
 
     document.querySelectorAll(".tool-btn").forEach(btn => btn.addEventListener("pointerdown", (e) => startBlockPointerDrag(e, btn.dataset.type, true)));
 
-    function flattenConnectedProgram() {
-      const steps = [];
-      let curId = blocksById[whenRunId] ? blocksById[whenRunId].next : null;
+    // 遞迴展開程式步驟（支援 Nested Loop，上限 600 步避免過度膨脹卡頓）
+    const MAX_EXPANDED_STEPS = 600;
+    function flattenChain(startId, steps = [], state = { truncated: false }) {
+      let curId = startId;
       while (curId !== null) {
+        if (steps.length >= MAX_EXPANDED_STEPS) { state.truncated = true; break; }
         const b = blocksById[curId]; if (!b) break;
         if (b.type === "repeat") {
           for (let i = 0; i < b.count; i++) {
-            let innerId = b.inner;
-            while (innerId !== null) { const c = blocksById[innerId]; if (!c) break; steps.push({ type: c.type, blockId: c.id }); innerId = c.next; }
+            flattenChain(b.inner, steps, state);
+            if (steps.length >= MAX_EXPANDED_STEPS) { state.truncated = true; break; }
           }
-        } else { steps.push({ type: b.type, blockId: b.id }); }
+        } else {
+          steps.push({ type: b.type, blockId: b.id });
+        }
         curId = b.next;
       }
+      return steps;
+    }
+
+    function flattenConnectedProgram() {
+      const startId = blocksById[whenRunId] ? blocksById[whenRunId].next : null;
+      const state = { truncated: false };
+      const steps = flattenChain(startId, [], state);
+      if (state.truncated) showToast("⚠️ Too many loop steps (max 600)!");
       return steps;
     }
 
@@ -682,17 +790,20 @@
     }
 
     function stopExecution(keepRestartMode = false) {
-      stopRequested = true; isRunning = false; stepBusy = false; cancelStepSession(); activeExecBlockId = null;
+      currentRunToken++;
+      isRunning = false; stepBusy = false; cancelStepSession(); activeExecBlockId = null;
       if (!keepRestartMode) { stageDirty = false; setPlayBtnMode("run"); }
     }
 
-    async function triggerMonsterCounterAttack(monster, blockId) {
+    async function triggerMonsterCounterAttack(monster, blockId, token) {
       AudioSys.monsterAttack(); monster.attackTimer = 1.0; stageState.hero.hurtTimer = 1.0; errorBlockId = blockId;
       spawnParticles(stageState.hero.x, stageState.hero.y, "#ef4444", 18); showToast("👾 💥 Attack!"); renderWorkspace();
-      await sleep(620); if (stopRequested) return; stopExecution(true); renderWorkspace();
+      await sleep(620);
+      if (token !== currentRunToken) return;
+      stopExecution(true); renderWorkspace();
     }
 
-    async function executeSingleStep(step) {
+    async function executeSingleStep(step, token) {
       const lvl = LEVELS[currentLevelIdx];
       activeExecBlockId = step.blockId; renderWorkspace();
 
@@ -711,9 +822,11 @@
         else { aliveM.alive = false; AudioSys.hitMonster(); spawnParticles(aliveM.x, aliveM.y, "#facc15", 22); updateHUD(); }
       } else {
         const monsterHere = stageState.monsters.find(m => m.alive && m.x === stageState.hero.x && m.y === stageState.hero.y);
-        if (monsterHere) { stopRequested = false; await triggerMonsterCounterAttack(monsterHere, step.blockId); return "error"; }
+        if (monsterHere) { await triggerMonsterCounterAttack(monsterHere, step.blockId, token); return "error"; }
+        // 角色只有側面（向左 -1 / 向右 1），上下移動維持當前側面方向
         let dx = 0, dy = 0;
-        if (step.type === "up") dy = -1; if (step.type === "down") dy = 1;
+        if (step.type === "up") dy = -1;
+        if (step.type === "down") dy = 1;
         if (step.type === "left") { dx = -1; stageState.hero.facing = -1; }
         if (step.type === "right") { dx = 1; stageState.hero.facing = 1; }
         const oldX = stageState.hero.x, oldY = stageState.hero.y, nx = oldX + dx, ny = oldY + dy;
@@ -732,9 +845,8 @@
           stageState.orbs[orbIdx].collected = true;
           AudioSys.collectOrb();
           spawnParticles(nx, ny, "#38bdf8", 16);
-          const alreadyCleared = (levelStars[currentLevelIdx] || 0) > 0;
           const orbKey = `${currentLevelIdx}-${orbIdx}`;
-          if (!alreadyCleared && !petProgress.claimedOrbs.includes(orbKey)) {
+          if (!petProgress.claimedOrbs.includes(orbKey)) {
             petProgress.claimedOrbs.push(orbKey);
             addBlueOrb(1);
           }
@@ -748,10 +860,10 @@
       return "ok";
     }
 
-    async function finishProgramEndCheck(lastStep) {
+    async function finishProgramEndCheck(lastStep, token) {
       const lvl = LEVELS[currentLevelIdx];
       const monsterAtEnd = stageState.monsters.find(m => m.alive && m.x === stageState.hero.x && m.y === stageState.hero.y);
-      if (monsterAtEnd) { stopRequested = false; await triggerMonsterCounterAttack(monsterAtEnd, lastStep ? lastStep.blockId : null); return; }
+      if (monsterAtEnd) { await triggerMonsterCounterAttack(monsterAtEnd, lastStep ? lastStep.blockId : null, token); return; }
       const allOrbsCollected = stageState.orbs.every(o => o.collected);
       if (stageState.hero.x === lvl.goal.x && stageState.hero.y === lvl.goal.y && allOrbsCollected) { handleWin(); }
       else {
@@ -767,18 +879,19 @@
       cancelStepSession();
       const steps = flattenConnectedProgram();
       if (steps.length === 0) { AudioSys.bonk(); showToast("🧩 Snap blocks under ▶ when run!"); return; }
-      resetStageOnly(); errorBlockId = null; isRunning = true; stopRequested = false; stageDirty = true; setPlayBtnMode("restart");
+      resetStageOnly(); errorBlockId = null; isRunning = true; stageDirty = true; setPlayBtnMode("restart");
+      const myToken = ++currentRunToken;
       const stepDelay = speedFast ? 210 : 440;
       for (let i = 0; i < steps.length; i++) {
-        if (stopRequested) return;
-        const status = await executeSingleStep(steps[i]);
-        if (status === "error") return;
+        if (myToken !== currentRunToken) return;
+        const status = await executeSingleStep(steps[i], myToken);
+        if (myToken !== currentRunToken || status === "error") return;
         await sleep(stepDelay);
-        if (stopRequested) return;
+        if (myToken !== currentRunToken) return;
         if (status === "win") { handleWin(); return; }
       }
-      if (stopRequested) return;
-      await finishProgramEndCheck(steps[steps.length - 1]);
+      if (myToken !== currentRunToken) return;
+      await finishProgramEndCheck(steps[steps.length - 1], myToken);
     }
 
     async function stepProgram() {
@@ -791,13 +904,25 @@
         document.getElementById("stepBtn").classList.add("stepping-active");
       }
       stepBusy = true;
+      const myToken = currentRunToken;
       const curStep = stepSession.steps[stepSession.index];
-      const status = await executeSingleStep(curStep);
+      const status = await executeSingleStep(curStep, myToken);
+      if (myToken !== currentRunToken) { stepBusy = false; return; }
       if (status === "error") { cancelStepSession(); stepBusy = false; return; }
-      if (status === "win") { await sleep(220); cancelStepSession(); stepBusy = false; handleWin(); return; }
+      if (status === "win") {
+        await sleep(220);
+        if (myToken !== currentRunToken) { stepBusy = false; return; }
+        cancelStepSession(); stepBusy = false; handleWin(); return;
+      }
       stepSession.index += 1;
-      if (stepSession.index >= stepSession.steps.length) { await sleep(260); await finishProgramEndCheck(curStep); cancelStepSession(); renderWorkspace(); }
-      else { await sleep(160); }
+      if (stepSession.index >= stepSession.steps.length) {
+        await sleep(260);
+        if (myToken !== currentRunToken) { stepBusy = false; return; }
+        await finishProgramEndCheck(curStep, myToken);
+        cancelStepSession(); renderWorkspace();
+      } else {
+        await sleep(160);
+      }
       stepBusy = false;
     }
 
@@ -820,7 +945,6 @@
       document.getElementById("winModal").classList.add("show");
     }
 
-    // 置中粗黑線提示 + 移動小黃點 + 🔁 ×N 次數標籤
     function buildHintSegments(lvl) {
       let cx = lvl.start.x, cy = lvl.start.y;
       const segments = [];
@@ -877,25 +1001,17 @@
           const trimStartPx = it.iter === 0 ? cell * 0.04 : cell * 0.18;
           const drawPts = getCenteredTrimmedPoints(it.pts, cell, trimStartPx, trimEndPx);
           ctx.save();
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.strokeStyle = "#000000";
-          ctx.lineWidth = 5.5;
+          ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.strokeStyle = "#000000"; ctx.lineWidth = 5.5;
           ctx.beginPath();
           ctx.moveTo(drawPts[0].x, drawPts[0].y);
           for (let i = 1; i < drawPts.length; i++) ctx.lineTo(drawPts[i].x, drawPts[i].y);
           ctx.stroke();
 
-          // 小黃點沿著第一段黑色提示線移動
           if (it.iter === 0) {
             const dot = getPointAlongPoly(drawPts, (t * 0.75) % 1);
-            ctx.fillStyle = "#fde047";
-            ctx.strokeStyle = "#000000";
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.arc(dot.x, dot.y, 4.8, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(dot.x, dot.y, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
           ctx.restore();
         });
@@ -1175,8 +1291,12 @@
       c.restore();
     }
 
-    function drawHeroCharacter(c, hx, hy, cell, t, heroScale, hurtTimer, slashTimer, isWalking = false, facing = 1) {
-      if (window.HeroCharacter) window.HeroCharacter.draw(c, hx, hy, cell, t, heroScale, hurtTimer, slashTimer, isWalking, facing, swordProgress.equipped);
+    function drawHeroCharacter(c, hx, hy, cell, t, heroScale, hurtTimer, slashTimer, isWalking = false, facing = 1, forceHeroId = null) {
+      const mod = forceHeroId ? getHeroModuleById(forceHeroId) : getActiveHeroModule();
+      const sideFacing = facing < 0 ? -1 : 1; // 嚴格確保只有向左或向右側面
+      if (mod && typeof mod.draw === "function") {
+        mod.draw(c, hx, hy, cell, t, heroScale, hurtTimer, slashTimer, isWalking, sideFacing, swordProgress.equipped);
+      }
     }
 
     function drawLoop(timestamp) {
@@ -1256,7 +1376,6 @@
       ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(hx, (h.renderY + 0.84) * cell + shareOffsetY * 0.5, cell * 0.24, cell * 0.08, 0, 0, Math.PI * 2); ctx.fill();
       drawHeroCharacter(ctx, hx, hy, cell, t, 1.0, h.hurtTimer, h.slashTimer, isWalking, h.facing);
 
-      // 黑色分段提示線、移動小黃點與 🔁 ×N 標籤畫在最上層
       drawHintPathLayer(lvl, cell, t);
       drawHintBadgesLayer(lvl, cell, t);
 
@@ -1279,11 +1398,30 @@
         ctx.save(); ctx.translate(cf.x * cell, cf.y * cell); ctx.rotate(cf.rot); ctx.fillStyle = cf.color; ctx.fillRect(-cf.size / 2, -cf.size / 2, cf.size, cf.size * 0.65); ctx.restore();
       }
 
+      // 繪製上方按鈕內目前角色的小縮圖（側面朝右）
+      const miniHeroCanvas = document.getElementById("topHeroMiniCanvas");
+      if (miniHeroCanvas) {
+        const mctx = miniHeroCanvas.getContext("2d");
+        mctx.clearRect(0, 0, miniHeroCanvas.width, miniHeroCanvas.height);
+        drawHeroCharacter(mctx, 13, 17, 25, t, 0.85, 0, 0, false, 1);
+      }
+
+      // 選角彈窗動態預覽（兩位角色側面朝右）
+      if (document.getElementById("heroSelectModal").classList.contains("show")) {
+        document.querySelectorAll("canvas[data-hero-preview]").forEach((hc) => {
+          const hctx = hc.getContext("2d");
+          hctx.clearRect(0, 0, hc.width, hc.height);
+          drawHeroCharacter(hctx, 56, 68, 98, t, 0.84, 0, 0, true, 1, hc.dataset.heroPreview);
+        });
+      }
+
       const previewCanvas = document.getElementById("customPreviewCanvas");
       if (previewCanvas && document.getElementById("skinModal").classList.contains("show")) {
         const pctx = previewCanvas.getContext("2d"); pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
         drawHeroCharacter(pctx, 48, 56, 82, t, 0.78, 0, 0, true, 1);
-        if (window.HeroCharacter) document.querySelectorAll("canvas[data-sword-preview]").forEach((sc) => window.HeroCharacter.drawSwordPreview(sc.getContext("2d"), Number(sc.dataset.swordPreview), sc.width, sc.height, t));
+        const mod = getActiveHeroModule();
+        const swordPreviewFn = (mod && mod.drawSwordPreview) || (window.Hero1Character && window.Hero1Character.drawSwordPreview);
+        if (swordPreviewFn) document.querySelectorAll("canvas[data-sword-preview]").forEach((sc) => swordPreviewFn(sc.getContext("2d"), Number(sc.dataset.swordPreview), sc.width, sc.height, t));
       }
 
       if (document.getElementById("petModal").classList.contains("show")) {
@@ -1293,6 +1431,69 @@
         });
       }
       requestAnimationFrame(drawLoop);
+    }
+
+    function openHeroSelectModal(silent = false) {
+      if (!silent) AudioSys.click();
+      const grid = document.getElementById("heroSelectGrid");
+      grid.innerHTML = "";
+      HERO_CATALOG.forEach((hero) => {
+        const isSelected = selectedHeroId === hero.id;
+        const card = document.createElement("div");
+        card.className = `hero-select-card ${isSelected ? "selected" : ""}`;
+        const box = document.createElement("div");
+        box.className = "hero-preview-box";
+        const hc = document.createElement("canvas");
+        hc.width = 112; hc.height = 112; hc.dataset.heroPreview = hero.id;
+        drawHeroCharacter(hc.getContext("2d"), 56, 68, 98, 0, 0.84, 0, 0, true, 1, hero.id);
+        box.appendChild(hc);
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "hero-card-name";
+        nameEl.textContent = hero.name;
+
+        const tagEl = document.createElement("div");
+        tagEl.className = "hero-card-tag";
+        tagEl.textContent = isSelected ? "✓ Selected" : hero.subtitle;
+
+        const btn = document.createElement("button");
+        btn.className = "hero-pick-btn";
+        btn.textContent = isSelected ? "▶ Play with " + hero.name : "Choose " + hero.name;
+
+        card.onclick = () => {
+          selectedHeroId = hero.id;
+          saveSelectedHero();
+          updateTopBadges();
+          AudioSys.snap();
+          document.getElementById("heroSelectModal").classList.remove("show");
+          showToast(`⚔️ ${hero.name} ready!`);
+        };
+
+        card.append(box, nameEl, tagEl, btn);
+        grid.appendChild(card);
+      });
+      document.getElementById("heroSelectModal").classList.add("show");
+    }
+
+    function performResetAllProgress() {
+      stopExecution(false);
+      levelStars = {};
+      savedPrograms = {};
+      hintProgress = { remaining: MAX_HINTS, unlockedLevels: [] };
+      swordProgress = { unlocked: [1], equipped: 1 };
+      petProgress = { totalOrbs: 0, unlocked: [], equipped: null, claimedOrbs: [] };
+      try {
+        localStorage.removeItem("jungle_coding_stars_v3");
+        localStorage.removeItem("jungle_saved_programs_v1");
+        localStorage.removeItem("jungle_hints_v1");
+        localStorage.removeItem("jungle_sword_progress_v1");
+        localStorage.removeItem("jungle_pet_progress_v1");
+      } catch (e) {}
+      document.getElementById("resetModal").classList.remove("show");
+      loadLevel(0, true);
+      AudioSys.trash();
+      showToast("♻️ All progress reset!");
+      openHeroSelectModal(true);
     }
 
     function openStickerBook() {
@@ -1323,13 +1524,16 @@
       infoCol.innerHTML = `<div class="armory-stars">⭐ My Stars: ${totalStars}</div><div class="armory-equipped-name">Using: ${equippedInfo.name}</div>`;
       summary.append(preview, infoCol); grid.appendChild(summary);
 
+      const mod = getActiveHeroModule();
+      const swordPreviewFn = (mod && mod.drawSwordPreview) || (window.Hero1Character && window.Hero1Character.drawSwordPreview);
+
       const swordGrid = document.createElement("div"); swordGrid.className = "sword-grid";
       SWORD_CATALOG.forEach((sword) => {
         const isUnlocked = swordProgress.unlocked.includes(sword.tier), isEquipped = swordProgress.equipped === sword.tier, canUnlock = !isUnlocked && totalStars >= sword.cost;
         const card = document.createElement("div"); card.className = `sword-card ${isEquipped ? "equipped" : (isUnlocked ? "unlocked" : "locked")}`;
         const iconBox = document.createElement("div"); iconBox.className = "sword-icon-box";
         const iconCanvas = document.createElement("canvas"); iconCanvas.width = 56; iconCanvas.height = 56; iconCanvas.dataset.swordPreview = sword.tier;
-        if (window.HeroCharacter) window.HeroCharacter.drawSwordPreview(iconCanvas.getContext("2d"), sword.tier, 56, 56, 0);
+        if (swordPreviewFn) swordPreviewFn(iconCanvas.getContext("2d"), sword.tier, 56, 56, 0);
         iconBox.appendChild(iconCanvas);
         const info = document.createElement("div"); info.className = "sword-info";
         const title = document.createElement("div"); title.className = "sword-title"; title.textContent = sword.name;
@@ -1396,6 +1600,18 @@
     document.getElementById("speedBtn").addEventListener("click", (e) => { speedFast = !speedFast; e.currentTarget.textContent = speedFast ? "🐇" : "🐢"; AudioSys.click(); });
     document.getElementById("soundBtn").addEventListener("click", (e) => { AudioSys.enabled = !AudioSys.enabled; e.currentTarget.textContent = AudioSys.enabled ? "🔊" : "🔇"; if (AudioSys.enabled) AudioSys.click(); });
 
+    // 切換角色事件（行進間隨時可按）
+    document.getElementById("heroSwitchBtn").addEventListener("click", () => openHeroSelectModal(false));
+    document.getElementById("closeHeroSelectBtn").addEventListener("click", () => { AudioSys.click(); document.getElementById("heroSelectModal").classList.remove("show"); });
+    document.getElementById("heroSelectModal").addEventListener("click", (e) => { if (e.target.id === "heroSelectModal") e.target.classList.remove("show"); });
+
+    // Reset 進度事件（含二次確認）
+    document.getElementById("resetProgressBtn").addEventListener("click", () => { AudioSys.click(); document.getElementById("resetModal").classList.add("show"); });
+    document.getElementById("cancelResetBtn").addEventListener("click", () => { AudioSys.click(); document.getElementById("resetModal").classList.remove("show"); });
+    document.getElementById("closeResetBtn").addEventListener("click", () => { AudioSys.click(); document.getElementById("resetModal").classList.remove("show"); });
+    document.getElementById("resetModal").addEventListener("click", (e) => { if (e.target.id === "resetModal") e.target.classList.remove("show"); });
+    document.getElementById("confirmResetBtn").addEventListener("click", performResetAllProgress);
+
     document.getElementById("bookBtn").addEventListener("click", openStickerBook);
     document.getElementById("closeBookBtn").addEventListener("click", () => { AudioSys.click(); document.getElementById("bookModal").classList.remove("show"); });
     document.getElementById("bookModal").addEventListener("click", (e) => { if (e.target.id === "bookModal") e.target.classList.remove("show"); });
@@ -1412,6 +1628,7 @@
     document.getElementById("modalNextBtn").addEventListener("click", () => { AudioSys.click(); if (currentLevelIdx < LEVELS.length - 1) loadLevel(currentLevelIdx + 1, false); });
 
     loadLevel(0, false);
+    openHeroSelectModal(true);
     requestAnimationFrame(drawLoop);
   </script>
 </body>
