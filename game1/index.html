@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -652,8 +653,8 @@
         ]
       }
     ];
-	
-	   let currentLevelIdx = 0, levelStars = {}, savedPrograms = {}, hintActive = false;
+
+    let currentLevelIdx = 0, levelStars = {}, savedPrograms = {}, hintActive = false;
     const MAX_HINTS = 5;
     let hintProgress = { remaining: MAX_HINTS, unlockedLevels: [] };
     let selectedHeroId = "hero1";
@@ -736,8 +737,8 @@
 
     let stageState = {
       hero: { x: 0, y: 0, renderX: 0, renderY: 0, facing: "right", slashTimer: 0, bonkTimer: 0, hurtTimer: 0 },
-      pet: { x: 0, y: 0, renderX: 0, renderY: 0, sideFacing: 1, hopTimer: 0, hasMoved: false },
-      orbs: [], monsters: [], particles: [], confetti: [],
+      pet: { x: 0, y: 0, renderX: 0, renderY: 0, sideFacing: 1, hopTimer: 0, attackTimer: 0, hasMoved: false },
+      orbs: [], monsters: [], particles: [], confetti: [], petShots: [],
       butterflies: [{ x: 0.8, y: 1.2, vx: 0.008, vy: 0.004, color: "#f472b6", phase: 0 }, { x: 4.5, y: 4.2, vx: -0.007, vy: -0.005, color: "#fbbf24", phase: 2.1 }],
       treesSet: new Set()
     };
@@ -797,10 +798,10 @@
       const fvec = dirToVec(initialFacing);
       const initSide = initialFacing === "left" ? -1 : 1;
       stageState.hero = { x: lvl.start.x, y: lvl.start.y, renderX: lvl.start.x, renderY: lvl.start.y, facing: initialFacing, slashTimer: 0, bonkTimer: 0, hurtTimer: 0 };
-      stageState.pet = { x: lvl.start.x, y: lvl.start.y, renderX: lvl.start.x - fvec.dx * 0.28, renderY: lvl.start.y - fvec.dy * 0.2 + (fvec.dy === 0 ? 0.04 : 0), sideFacing: initSide, hopTimer: 0, hasMoved: false };
+      stageState.pet = { x: lvl.start.x, y: lvl.start.y, renderX: lvl.start.x - fvec.dx * 0.28, renderY: lvl.start.y - fvec.dy * 0.2 + (fvec.dy === 0 ? 0.04 : 0), sideFacing: initSide, hopTimer: 0, attackTimer: 0, hasMoved: false };
       stageState.orbs = lvl.orbs.map(o => ({ x: o.x, y: o.y, collected: false }));
       stageState.monsters = lvl.monsters.map(m => ({ x: m.x, y: m.y, hp: m.hp || 1, maxHp: m.hp || 1, alive: true, type: lvl.monsterType, attackTimer: 0, hurtTimer: 0 }));
-      stageState.particles = []; stageState.confetti = []; stageState.treesSet = new Set(lvl.trees.map(([x, y]) => `${x},${y}`));
+      stageState.particles = []; stageState.confetti = []; stageState.petShots = []; stageState.treesSet = new Set(lvl.trees.map(([x, y]) => `${x},${y}`));
       stageDirty = false; setPlayBtnMode("run"); updateHUD();
     }
 
@@ -1112,7 +1113,36 @@
           stopExecution(true); renderWorkspace(); return "error";
         }
         AudioSys.slash(); stageState.hero.slashTimer = 1.0;
-        if (petProgress.equipped) stageState.pet.hopTimer = 0.55;
+
+        // 寵物純視覺助陣動畫（發射魔法／水球／火球飛向怪物，不影響怪物扣血）
+        if (petProgress.equipped) {
+          const fvec = dirToVec(stageState.hero.facing);
+          const petGridX = stageState.pet.hasMoved ? stageState.pet.renderX : (stageState.hero.renderX - fvec.dx * 0.28);
+          const petGridY = stageState.pet.hasMoved ? stageState.pet.renderY : (stageState.hero.renderY - fvec.dy * 0.2 + (fvec.dy === 0 ? 0.04 : 0));
+
+          if (aliveM.x !== stageState.pet.x) {
+            stageState.pet.sideFacing = aliveM.x > stageState.pet.x ? 1 : -1;
+          } else if (fvec.dx !== 0) {
+            stageState.pet.sideFacing = fvec.dx > 0 ? 1 : -1;
+          }
+          stageState.pet.hopTimer = 0.65;
+          stageState.pet.attackTimer = 1.0;
+
+          const targetOffsetX = fvec.dx * 0.16;
+          const targetOffsetY = fvec.dy * 0.14 - (fvec.dy === 0 ? 0.05 : 0);
+
+          stageState.petShots.push({
+            petId: petProgress.equipped,
+            startX: petGridX + 0.5,
+            startY: petGridY + 0.58,
+            targetX: aliveM.x + 0.5 + targetOffsetX,
+            targetY: aliveM.y + 0.54 + targetOffsetY,
+            curveDir: stageState.pet.sideFacing || 1,
+            progress: 0,
+            impacted: false
+          });
+        }
+
         aliveM.hp -= 1;
         if (aliveM.hp > 0) { aliveM.hurtTimer = 1.0; AudioSys.hitArmor(); spawnParticles(aliveM.x, aliveM.y, "#fb923c", 12); }
         else { aliveM.alive = false; AudioSys.hitMonster(); spawnParticles(aliveM.x, aliveM.y, "#facc15", 22); updateHUD(); }
@@ -1344,7 +1374,6 @@
             ctx.beginPath(); ctx.arc(dot.x, dot.y, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
 
-          // 在結束格子繪製小箭頭，顯示角色完成此輪 Repeat 時需要面向的方向
           const endTile = it.pts[it.pts.length - 1];
           const endCenterX = (endTile.x + 0.5) * cell;
           const endCenterY = (endTile.y + 0.5) * cell;
@@ -1581,13 +1610,23 @@
       }
     }
 
-    function drawPetCharacter(c, px, py, cell, t, petId, facing = 1, hopTimer = 0) {
+    function drawPetCharacter(c, px, py, cell, t, petId, facing = 1, hopTimer = 0, attackTimer = 0) {
       if (!petId) return;
       const side = facing < 0 ? -1 : 1;
-      const ps = (cell * 0.54) / 50, hopArc = hopTimer > 0 ? Math.sin(hopTimer * Math.PI) * 24 : 0, idleBob = hopTimer > 0 ? 0 : Math.abs(Math.sin(t * 4.5)) * 2.5;
-      const sx = hopTimer > 0 ? 1 - Math.sin(hopTimer * Math.PI) * 0.08 : 1, sy = hopTimer > 0 ? 1 + Math.sin(hopTimer * Math.PI) * 0.14 : 1;
-      c.save(); c.translate(px, py - hopArc - idleBob); c.scale(side * ps * sx, ps * sy); c.lineJoin = "round"; c.lineCap = "round";
+      const ps = (cell * 0.54) / 50;
+      const hopArc = hopTimer > 0 ? Math.sin(hopTimer * Math.PI) * 24 : 0;
+      const idleBob = hopTimer > 0 ? 0 : Math.abs(Math.sin(t * 4.5)) * 2.5;
+      const castPulse = attackTimer > 0 ? Math.sin(attackTimer * Math.PI) : 0;
+      const castLean = castPulse * 5;
+      const sx = (hopTimer > 0 ? 1 - Math.sin(hopTimer * Math.PI) * 0.08 : 1) + castPulse * 0.12;
+      const sy = (hopTimer > 0 ? 1 + Math.sin(hopTimer * Math.PI) * 0.14 : 1) - castPulse * 0.08;
+
+      c.save();
+      c.translate(px + side * castLean, py - hopArc - idleBob);
+      c.scale(side * ps * sx, ps * sy);
+      c.lineJoin = "round"; c.lineCap = "round";
       const OL = "#1e293b";
+
       if (petId === "slime") {
         const g = c.createRadialGradient(-5, -20, 3, 0, -14, 24); g.addColorStop(0, "#bae6fd"); g.addColorStop(0.5, "#38bdf8"); g.addColorStop(1, "#0284c7");
         c.fillStyle = g; c.strokeStyle = OL; c.lineWidth = 2.2;
@@ -1600,9 +1639,14 @@
         c.fillStyle = "#fb7185"; c.globalAlpha = 0.55; c.beginPath(); c.ellipse(-7, -10, 3.2, 1.8, 0, 0, Math.PI * 2); c.ellipse(11, -10, 3.2, 1.8, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
         c.fillStyle = OL; c.beginPath(); c.arc(-2, -14, 2.6, 0, Math.PI * 2); c.arc(8, -14, 2.6, 0, Math.PI * 2); c.fill();
         c.fillStyle = "#fff"; c.beginPath(); c.arc(-2.8, -15, 1, 0, Math.PI * 2); c.arc(7.2, -15, 1, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = OL; c.lineWidth = 1.6; c.beginPath(); c.arc(3, -11, 2.5, 0.1, Math.PI - 0.1); c.stroke();
+        c.strokeStyle = OL; c.lineWidth = 1.6;
+        if (attackTimer > 0.4) {
+          c.fillStyle = "#0284c7"; c.beginPath(); c.arc(5, -9, 3, 0, Math.PI * 2); c.fill(); c.stroke();
+        } else {
+          c.beginPath(); c.arc(3, -11, 2.5, 0.1, Math.PI - 0.1); c.stroke();
+        }
       } else if (petId === "fairy") {
-        c.translate(0, -10 + Math.sin(t * 4) * 3); const wf = Math.sin(t * 16) * 4;
+        c.translate(0, -10 + Math.sin(t * 4) * 3); const wf = Math.sin(t * (attackTimer > 0 ? 28 : 16)) * 4;
         c.fillStyle = "rgba(186, 230, 253, 0.85)"; c.strokeStyle = "#38bdf8"; c.lineWidth = 1.5;
         c.beginPath(); c.ellipse(-11, -18 - wf * 0.4, 11, 6, -0.45, 0, Math.PI * 2); c.fill(); c.stroke();
         c.beginPath(); c.ellipse(-9, -10 + wf * 0.3, 8, 4.5, 0.3, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -1613,6 +1657,11 @@
         c.fillStyle = OL; c.beginPath(); c.arc(-2, -22, 2.2, 0, Math.PI * 2); c.arc(6, -22, 2.2, 0, Math.PI * 2); c.fill();
         c.fillStyle = "#fff"; c.beginPath(); c.arc(-2.6, -22.8, 0.9, 0, Math.PI * 2); c.arc(5.4, -22.8, 0.9, 0, Math.PI * 2); c.fill();
         c.fillStyle = "#fb7185"; c.globalAlpha = 0.6; c.beginPath(); c.ellipse(-5, -19, 2.5, 1.4, 0, 0, Math.PI * 2); c.ellipse(8.5, -19, 2.5, 1.4, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+        if (attackTimer > 0.5) {
+          c.save(); c.globalAlpha = attackTimer; c.fillStyle = "#fde047";
+          c.beginPath(); c.arc(14, -16, 6 * attackTimer, 0, Math.PI * 2); c.fill();
+          c.restore();
+        }
       } else {
         const wf = Math.sin(t * 10) * 4;
         c.fillStyle = "#16a34a"; c.strokeStyle = OL; c.lineWidth = 2; c.beginPath(); c.moveTo(-10, -7); c.quadraticCurveTo(-24, -12, -26, -20); c.quadraticCurveTo(-18, -16, -12, -2); c.closePath(); c.fill(); c.stroke();
@@ -1625,9 +1674,157 @@
         c.beginPath(); c.moveTo(4, -37); c.lineTo(3, -46); c.lineTo(9, -37); c.closePath(); c.fill(); c.stroke();
         c.fillStyle = OL; c.beginPath(); c.arc(0, -26, 2.7, 0, Math.PI * 2); c.arc(10, -26, 2.7, 0, Math.PI * 2); c.fill();
         c.fillStyle = "#fff"; c.beginPath(); c.arc(-0.8, -27, 1, 0, Math.PI * 2); c.arc(9.2, -27, 1, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = OL; c.lineWidth = 1.6; c.beginPath(); c.arc(6, -22, 3, 0.1, Math.PI - 0.1); c.stroke();
+        c.strokeStyle = OL; c.lineWidth = 1.6;
+        if (attackTimer > 0.35) {
+          c.fillStyle = "#f97316"; c.beginPath(); c.arc(8, -20, 3.8, 0, Math.PI * 2); c.fill(); c.stroke();
+        } else {
+          c.beginPath(); c.arc(6, -22, 3, 0.1, Math.PI - 0.1); c.stroke();
+        }
       }
       c.restore();
+    }
+
+    function drawPetMagicStar(c, x, y, rOuter, rInner, rot = 0) {
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = rot + (i * Math.PI) / 4;
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const px = x + Math.cos(ang) * r;
+        const py = y + Math.sin(ang) * r;
+        if (i === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.closePath();
+      c.fill();
+    }
+
+    function getPetShotPos(shot, p) {
+      const dx = shot.targetX - shot.startX;
+      const dy = shot.targetY - shot.startY;
+      const isVertical = Math.abs(dx) < Math.abs(dy) * 0.5;
+      const curve = Math.sin(p * Math.PI);
+      const arcX = isVertical ? curve * 0.18 * (shot.curveDir || 1) : 0;
+      const arcY = isVertical ? 0 : curve * 0.28;
+      return {
+        x: shot.startX + dx * p + arcX,
+        y: shot.startY + dy * p - arcY
+      };
+    }
+
+    // 繪製寵物發射的純視覺魔法彈／火球／水球動畫（支援 4 方向弧線）
+    function drawPetShots(cell, t) {
+      const stepSpeed = speedFast ? 0.095 : 0.055;
+      for (let i = stageState.petShots.length - 1; i >= 0; i--) {
+        const shot = stageState.petShots[i];
+        shot.progress += stepSpeed;
+
+        if (shot.progress < 1.0) {
+          const p = shot.progress;
+          const pos = getPetShotPos(shot, p);
+          const prevPos = getPetShotPos(shot, Math.max(0, p - 0.04));
+          const px = pos.x * cell;
+          const py = pos.y * cell;
+
+          if (Math.random() < 0.65) {
+            const trailColor = shot.petId === "slime" ? "#7dd3fc" : (shot.petId === "fairy" ? "#f472b6" : "#fb923c");
+            stageState.particles.push({
+              x: pos.x + (Math.random() - 0.5) * 0.08,
+              y: pos.y + (Math.random() - 0.5) * 0.08,
+              vx: (Math.random() - 0.5) * 0.015,
+              vy: (Math.random() - 0.5) * 0.015,
+              life: 0.55,
+              color: trailColor
+            });
+          }
+
+          ctx.save();
+          if (shot.petId === "slime") {
+            ctx.shadowColor = "#38bdf8";
+            ctx.shadowBlur = 10;
+            const wg = ctx.createRadialGradient(px - 3, py - 3, 2, px, py, cell * 0.14);
+            wg.addColorStop(0, "#ffffff");
+            wg.addColorStop(0.45, "#7dd3fc");
+            wg.addColorStop(1, "#0284c7");
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.arc(px, py, cell * 0.13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255,0.85)";
+            ctx.beginPath();
+            ctx.arc(px - cell * 0.04, py - cell * 0.04, cell * 0.035, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (shot.petId === "fairy") {
+            ctx.shadowColor = "#f472b6";
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = "#fde047";
+            drawPetMagicStar(ctx, px, py, cell * 0.17, cell * 0.06, t * 14);
+            ctx.fillStyle = "#f472b6";
+            drawPetMagicStar(ctx, px, py, cell * 0.11, cell * 0.04, -t * 14 + 0.4);
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(px, py, cell * 0.045, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const angle = Math.atan2(pos.y - prevPos.y, pos.x - prevPos.x);
+            ctx.translate(px, py);
+            ctx.rotate(angle);
+            ctx.shadowColor = "#f97316";
+            ctx.shadowBlur = 14;
+            const fg = ctx.createRadialGradient(cell * 0.04, 0, 2, 0, 0, cell * 0.22);
+            fg.addColorStop(0, "#ffffff");
+            fg.addColorStop(0.35, "#fde047");
+            fg.addColorStop(0.7, "#f97316");
+            fg.addColorStop(1, "rgba(220, 38, 38, 0)");
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.moveTo(cell * 0.16, 0);
+            ctx.quadraticCurveTo(cell * 0.02, -cell * 0.15, -cell * 0.26, 0);
+            ctx.quadraticCurveTo(cell * 0.02, cell * 0.15, cell * 0.16, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath();
+            ctx.arc(cell * 0.05, 0, cell * 0.065, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          if (!shot.impacted) {
+            shot.impacted = true;
+            const burstColor = shot.petId === "slime" ? "#38bdf8" : (shot.petId === "fairy" ? "#f472b6" : "#f97316");
+            spawnParticles(shot.targetX - 0.5, shot.targetY - 0.5, burstColor, 12);
+          }
+
+          const hitP = (shot.progress - 1.0) / 0.38;
+          if (hitP >= 1.0) {
+            stageState.petShots.splice(i, 1);
+            continue;
+          }
+
+          const tx = shot.targetX * cell;
+          const ty = shot.targetY * cell;
+          const alpha = 1 - hitP;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, alpha);
+          if (shot.petId === "slime") {
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 4 * alpha;
+            ctx.beginPath();
+            ctx.arc(tx, ty, cell * (0.14 + hitP * 0.26), 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (shot.petId === "fairy") {
+            ctx.fillStyle = "#fde047";
+            drawPetMagicStar(ctx, tx, ty, cell * (0.18 + hitP * 0.2), cell * 0.05, hitP * 2);
+          } else {
+            ctx.strokeStyle = "#f97316";
+            ctx.lineWidth = 5 * alpha;
+            ctx.beginPath();
+            ctx.arc(tx, ty, cell * (0.16 + hitP * 0.3), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
     }
 
     function drawFacingChevron(c, cx, cy, cell, facing, color, alpha = 0.85) {
@@ -1674,6 +1871,7 @@
         const ty = pet.hasMoved ? pet.y : (h.renderY - fvec.dy * 0.2 + (fvec.dy === 0 ? 0.04 : 0));
         pet.renderX += (tx - pet.renderX) * 0.24; pet.renderY += (ty - pet.renderY) * 0.24;
         if (pet.hopTimer > 0) pet.hopTimer = Math.max(0, pet.hopTimer - 0.055);
+        if (pet.attackTimer > 0) pet.attackTimer = Math.max(0, pet.attackTimer - (speedFast ? 0.08 : 0.045));
       }
 
       for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
@@ -1724,7 +1922,7 @@
       if (petProgress.equipped) {
         const px = (pet.renderX + 0.5) * cell, py = (pet.renderY + 0.82) * cell;
         ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.ellipse(px, py + 2, cell * 0.16, cell * 0.055, 0, 0, Math.PI * 2); ctx.fill();
-        drawPetCharacter(ctx, px, py, cell, t, petProgress.equipped, pet.sideFacing, pet.hopTimer);
+        drawPetCharacter(ctx, px, py, cell, t, petProgress.equipped, pet.sideFacing, pet.hopTimer, pet.attackTimer);
       }
 
       const shakeX = h.bonkTimer > 0 ? Math.sin(h.bonkTimer * 35) * 6 : (h.hurtTimer > 0 ? Math.sin(h.hurtTimer * 45) * 8 - Math.sin(h.hurtTimer * Math.PI) * 10 : 0);
@@ -1741,6 +1939,9 @@
       ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(hx, (h.renderY + 0.84) * cell + shareOffsetY * 0.5, cell * 0.24, cell * 0.08, 0, 0, Math.PI * 2); ctx.fill();
       drawFacingChevron(ctx, hx + fvec.dx * cell * 0.34, (h.renderY + 0.84) * cell + fvec.dy * cell * 0.14 + shareOffsetY * 0.5, cell * 0.9, h.facing, "#fde047", 0.9);
       drawHeroCharacter(ctx, hx, hy, cell, t, 1.0, h.hurtTimer, h.slashTimer, isWalking, h.facing);
+
+      // 繪製寵物魔法飛行投射物
+      drawPetShots(cell, t);
 
       drawHintPathLayer(lvl, cell, t);
       drawHintBadgesLayer(lvl, cell, t);
@@ -1791,7 +1992,7 @@
       if (document.getElementById("petModal").classList.contains("show")) {
         document.querySelectorAll("canvas[data-pet-preview]").forEach((pc) => {
           const pctx = pc.getContext("2d"); pctx.clearRect(0, 0, pc.width, pc.height);
-          drawPetCharacter(pctx, pc.width / 2, pc.height - 10, 82, t, pc.dataset.petPreview, 1, 0);
+          drawPetCharacter(pctx, pc.width / 2, pc.height - 10, 82, t, pc.dataset.petPreview, 1, 0, 0);
         });
       }
       requestAnimationFrame(drawLoop);
@@ -1926,7 +2127,7 @@
         const card = document.createElement("div"); card.className = `pet-card ${isEquipped ? "equipped" : (isUnlocked ? "unlocked" : "locked")}`;
         const iconBox = document.createElement("div"); iconBox.className = "pet-icon-box";
         const iconCanvas = document.createElement("canvas"); iconCanvas.width = 64; iconCanvas.height = 64; iconCanvas.dataset.petPreview = pet.id;
-        drawPetCharacter(iconCanvas.getContext("2d"), 32, 54, 82, 0, pet.id, 1, 0);
+        drawPetCharacter(iconCanvas.getContext("2d"), 32, 54, 82, 0, pet.id, 1, 0, 0);
         iconBox.appendChild(iconCanvas);
         const title = document.createElement("div"); title.className = "sword-title"; title.textContent = pet.name;
         const btn = document.createElement("button"); btn.className = "sword-action-btn";
