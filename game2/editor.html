@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D&D 7×7 地圖編輯器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px 16px; min-height: 100vh; font-family: "Segoe UI", "Nunito", sans-serif; background: linear-gradient(135deg, #0f1021 0%, #1e1b33 50%, #131122 100%); color: #f8fafc; }
+    .header { max-width: 1340px; margin: 0 auto 12px; background: #1e293b; border: 2px solid #d97706; border-radius: 14px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .title { font-size: 20px; font-weight: 900; color: #fde047; display: flex; align-items: center; gap: 8px; }
+    .top-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 10px; padding: 8px 13px; font-size: 13px; font-weight: 800; cursor: pointer; color: #fff; background: #3b82f6; box-shadow: 0 3px 0 #1d4ed8; transition: transform 0.1s; }
+    .btn:active { transform: translateY(2px); }
+    .btn.warn { background: #f59e0b; box-shadow: 0 3px 0 #b45309; }
+    .btn.danger { background: #ef4444; box-shadow: 0 3px 0 #b91c1c; }
+    .btn.ok { background: #22c55e; box-shadow: 0 3px 0 #15803d; }
+    .btn.purple { background: #8b5cf6; box-shadow: 0 3px 0 #6d28d9; }
+    .btn.slate { background: #475569; box-shadow: 0 3px 0 #334155; }
+
+    .layout { max-width: 1340px; margin: 0 auto; display: grid; grid-template-columns: 560px minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 1050px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel { background: #1e293b; border: 2px solid #475569; border-radius: 16px; padding: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    canvas#editorCanvas { width: 100%; max-width: 520px; aspect-ratio: 1 / 1; border-radius: 14px; border: 4px solid #475569; background: #262235; cursor: crosshair; display: block; }
+    .canvas-tip { font-size: 12px; color: #cbd5e1; text-align: center; }
+
+    .right-col { display: flex; flex-direction: column; gap: 12px; }
+    .sec-title { font-size: 14px; font-weight: 900; color: #fbbf24; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .brush-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+    .brush-btn { border: 2px solid #475569; border-radius: 12px; padding: 8px 6px; background: #0f172a; color: #e2e8f0; font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.12s; }
+    .brush-btn:hover { border-color: #94a3b8; }
+    .brush-btn.active { background: #312e81; border-color: #fde047; color: #fde047; box-shadow: 0 0 12px rgba(250, 204, 21, 0.35); }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    label.field { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #cbd5e1; }
+    select, input[type="number"] { background: #0f172a; color: #f8fafc; border: 2px solid #475569; border-radius: 8px; padding: 5px 8px; font-size: 13px; font-weight: 700; }
+    input[type="number"] { width: 68px; }
+
+    .seg-list { display: flex; flex-direction: column; gap: 8px; }
+    .seg-card { background: #0f172a; border: 2px solid #475569; border-radius: 12px; padding: 8px 10px; }
+    .seg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .step-pills { display: flex; flex-wrap: wrap; gap: 5px; min-height: 28px; align-items: center; margin-bottom: 6px; }
+    .step-pill { border: none; border-radius: 7px; padding: 4px 8px; font-size: 12px; font-weight: 800; color: #fff; cursor: pointer; }
+    .sp-forward { background: #3b82f6; }
+    .sp-jump { background: #10b981; }
+    .sp-turn_left, .sp-turn_right { background: #0ea5e9; }
+    .sp-attack { background: #ef4444; }
+    .add-steps { display: flex; flex-wrap: wrap; gap: 5px; }
+    .mini-add { border: 1px solid #475569; border-radius: 7px; padding: 3px 8px; font-size: 12px; font-weight: 800; background: #1e293b; color: #e2e8f0; cursor: pointer; }
+    .mini-add:hover { border-color: #fde047; color: #fde047; }
+
+    .status-box { padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; margin-top: 8px; }
+    .status-box.ok { background: rgba(34, 197, 94, 0.18); border: 2px solid #22c55e; color: #86efac; }
+    .status-box.err { background: rgba(239, 68, 68, 0.18); border: 2px solid #ef4444; color: #fca5a5; }
+
+    textarea#codeOutput { width: 100%; height: 155px; background: #0b1020; color: #a5f3fc; border: 2px solid #475569; border-radius: 10px; padding: 10px; font-family: Consolas, monospace; font-size: 12px; resize: vertical; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 900; }
+    .modal-bg.show { display: flex; }
+    .modal { background: #1e293b; border: 3px solid #6366f1; border-radius: 18px; padding: 18px; width: min(560px, 92vw); }
+    .modal textarea { width: 100%; height: 180px; background: #0f172a; color: #e2e8f0; border: 2px solid #475569; border-radius: 10px; padding: 10px; font-family: Consolas, monospace; font-size: 12px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title"><span>🐉</span><span>D&D 7×7 地圖編輯器</span></div>
+    <div class="top-btns">
+      <button class="btn slate" id="tplEmptyBtn">⬜ 全空地板</button>
+      <button class="btn slate" id="tplWallsBtn">🧱 全部填滿石牆</button>
+      <button class="btn slate" id="tplBorderBtn">🏰 外圍石牆框</button>
+      <button class="btn purple" id="importOpenBtn">📥 匯入關卡程式碼</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- 左側畫布與試跑 -->
+    <div class="panel stage-wrap">
+      <canvas id="editorCanvas" width="560" height="560" oncontextmenu="return false;"></canvas>
+      <div class="row" style="width:100%; justify-content: space-between;">
+        <div class="row">
+          <button class="btn ok" id="testPlayBtn">▶️ 試跑提示路徑</button>
+          <button class="btn warn" id="testResetBtn">🔄 重置位置</button>
+        </div>
+        <label class="field"><input type="checkbox" id="showHintChk" checked /> 顯示提示路徑預覽</label>
+      </div>
+      <div class="canvas-tip">💡 左鍵點擊／拖曳繪製；右鍵點擊快速恢復地板（或消除陷阱／怪物）</div>
+    </div>
+
+    <!-- 右側工具與設定 -->
+    <div class="right-col">
+      <!-- 1. 筆刷 -->
+      <div class="panel">
+        <div class="sec-title"><span>🎨 1. 地圖筆刷</span><span id="hoverCoord" style="color:#94a3b8; font-size:12px;">座標: -</span></div>
+        <div class="brush-grid" id="brushGrid">
+          <button class="brush-btn active" data-brush="floor">🟩 通路地板</button>
+          <button class="brush-btn" data-brush="wall">🧱 石牆障礙</button>
+          <button class="brush-btn" data-brush="lava">🌋 岩漿裂縫</button>
+          <button class="brush-btn" data-brush="spikes">⚠️ 尖刺陷阱</button>
+          <button class="brush-btn" data-brush="monster">👹 放置怪物</button>
+          <button class="brush-btn" data-brush="start">🧙 起點</button>
+          <button class="brush-btn" data-brush="goal">🚪 傳送門終點</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <label class="field">起始面向：
+            <select id="startFacingSel">
+              <option value="right">➡️ Right (右)</option>
+              <option value="down">⬇️ Down (下)</option>
+              <option value="left">⬅️ Left (左)</option>
+              <option value="up">⬆️ Up (上)</option>
+            </select>
+          </label>
+          <label class="field">怪物種類：
+            <select id="monsterTypeSel"></select>
+          </label>
+          <label class="field">怪物血量：
+            <select id="monsterHpSel">
+              <option value="1">1 ❤️ (1🪙)</option>
+              <option value="2">2 ❤️ (2🪙)</option>
+              <option value="3">3 ❤️ (3🪙)</option>
+              <option value="4">4 ❤️ (4🪙)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- 2. 提示路徑與驗證 -->
+      <div class="panel">
+        <div class="sec-title">
+          <span>🧩 2. 提示路徑 (hintPattern) 與驗證</span>
+          <div class="row">
+            <label class="field">Par：<input type="number" id="parInput" min="1" max="40" value="5" /></label>
+            <button class="btn slate" id="autoParBtn" title="依提示路徑自動計算最佳積木數">🔢 自動 Par</button>
+            <button class="btn purple" id="addSegBtn">+ 新增區段</button>
+          </div>
+        </div>
+        <div class="seg-list" id="segList"></div>
+        <div class="status-box ok" id="validateBox"></div>
+      </div>
+
+      <!-- 3. 匯出程式碼 -->
+      <div class="panel">
+        <div class="sec-title">
+          <span>📤 3. 關卡程式碼（可直接貼入 index.html 的 LEVELS 陣列）</span>
+          <button class="btn ok" id="copyCodeBtn">📋 複製程式碼</button>
+        </div>
+        <textarea id="codeOutput" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 匯入 Modal -->
+  <div class="modal-bg" id="importModal">
+    <div class="modal">
+      <div class="sec-title"><span>📥 貼上關卡程式碼（例如 { par: 5, ... }）</span></div>
+      <textarea id="importArea" placeholder="把 index.html 裡的某個關卡物件 { ... } 貼在這裡..."></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn slate" id="importCancelBtn">取消</button>
+        <button class="btn ok" id="importApplyBtn">確定匯入</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./hero.js"></script>
+  <script>
+    const GRID_SIZE = 7;
+    const DIRS = ["up", "right", "down", "left"];
+    const MONSTER_NAMES = {
+      gelcube: "Gelatinous Cube (凝膠方塊)", goblin: "Goblin Raider (哥布林)", kobold: "Kobold Scout (狗頭人)",
+      skeleton: "Skeleton Warrior (骷髏戰士)", zombie: "Dungeon Zombie (地城殭屍)", orc: "Orc Brute (半獸人)",
+      gnoll: "Gnoll Hunter (豺狼人)", mimic: "Treasure Mimic (寶箱怪)", gargoyle: "Stone Gargoyle (石像鬼)",
+      owlbear: "Owlbear (梟熊)", displacer: "Displacer Beast (移位獸)", rustmonster: "Rust Monster (鏽蝕怪)",
+      bugbear: "Bugbear Chief (熊地精)", minotaur: "Minotaur (牛頭人)", medusa: "Medusa (梅杜莎)",
+      mindflayer: "Mind Flayer (奪心魔)", beholder: "Beholder (眼魔)", lich: "Arch Lich (巫妖)",
+      reddragon: "Ancient Red Dragon (上古紅龍)", balor: "Balor Demon Lord (炎魔領主)"
+    };
+    const STEP_LABELS = { forward: "Forward", jump: "Jump", turn_left: "Turn L", turn_right: "Turn R", attack: "Attack" };
+
+    // 編輯器關卡資料模型
+    let levelData = {
+      par: 4,
+      monsterType: "zombie",
+      start: { x: 0, y: 3, facing: "right" },
+      goal: { x: 6, y: 3 },
+      walls: new Set(),
+      lava: new Set(),
+      spikes: new Set(),
+      monsters: [{ x: 3, y: 3, hp: 1 }, { x: 6, y: 3, hp: 1 }],
+      hintPattern: [{ count: 2, steps: ["jump", "forward", "attack"], color: "#8b5cf6" }]
+    };
+
+    // 預設先把非路徑填滿石牆作為範例
+    (function initSample() {
+      const open = new Set(["0,3","1,3","2,3","3,3","4,3","5,3","6,3"]);
+      for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+        if (!open.has(`${x},${y}`)) levelData.walls.add(`${x},${y}`);
+      }
+      levelData.spikes.add("1,3");
+      levelData.lava.add("4,3");
+    })();
+
+    let currentBrush = "floor";
+    let isPointerDown = false;
+    let pointerBtn = 0;
+    let hoverTile = null;
+    let isTesting = false;
+    let testToken = 0;
+    let simHero = { x: 0, y: 3, renderX: 0, renderY: 3, facing: "right", jumpTimer: 0, slashTimer: 0, hurtTimer: 0 };
+    let simMonsters = [];
+
+    function dirToVec(dir) {
+      if (dir === "up") return { dx: 0, dy: -1 };
+      if (dir === "down") return { dx: 0, dy: 1 };
+      if (dir === "left") return { dx: -1, dy: 0 };
+      return { dx: 1, dy: 0 };
+    }
+    function turnDirection(dir, turnType) {
+      const i = Math.max(0, DIRS.indexOf(dir));
+      return DIRS[(i + (turnType === "turn_right" ? 1 : 3)) % 4];
+    }
+
+    function resetSimState() {
+      testToken++; isTesting = false;
+      simHero = { x: levelData.start.x, y: levelData.start.y, renderX: levelData.start.x, renderY: levelData.start.y, facing: levelData.start.facing, jumpTimer: 0, slashTimer: 0, hurtTimer: 0 };
+      simMonsters = levelData.monsters.map(m => ({ ...m, maxHp: m.hp, alive: true }));
+    }
+
+    // 填充怪物下拉選單
+    const mSel = document.getElementById("monsterTypeSel");
+    Object.entries(MONSTER_NAMES).forEach(([k, label]) => {
+      const op = document.createElement("option"); op.value = k; op.textContent = label; mSel.appendChild(op);
+    });
+    mSel.value = levelData.monsterType;
+    mSel.onchange = () => { levelData.monsterType = mSel.value; refreshAll(); };
+
+    document.getElementById("startFacingSel").value = levelData.start.facing;
+    document.getElementById("startFacingSel").onchange = (e) => {
+      levelData.start.facing = e.target.value; resetSimState(); refreshAll();
+    };
+    document.getElementById("parInput").oninput = (e) => {
+      levelData.par = Math.max(1, Number(e.target.value) || 1); exportCode();
+    };
+
+    // 筆刷選擇
+    document.querySelectorAll(".brush-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".brush-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentBrush = btn.dataset.brush;
+      };
+    });
+
+    function clearTileContents(key) {
+      levelData.walls.delete(key);
+      levelData.lava.delete(key);
+      levelData.spikes.delete(key);
+      levelData.monsters = levelData.monsters.filter(m => `${m.x},${m.y}` !== key);
+    }
+
+    function applyBrush(tx, ty, brush) {
+      if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) return;
+      const key = `${tx},${ty}`;
+      const isStart = levelData.start.x === tx && levelData.start.y === ty;
+      const isGoal = levelData.goal.x === tx && levelData.goal.y === ty;
+
+      if (brush === "floor") {
+        clearTileContents(key);
+      } else if (brush === "wall") {
+        if (isStart || isGoal) return;
+        clearTileContents(key);
+        levelData.walls.add(key);
+      } else if (brush === "lava") {
+        if (isStart || isGoal) return;
+        clearTileContents(key);
+        levelData.lava.add(key);
+      } else if (brush === "spikes") {
+        if (isStart || isGoal) return;
+        clearTileContents(key);
+        levelData.spikes.add(key);
+      } else if (brush === "monster") {
+        if (isStart) return;
+        levelData.walls.delete(key); levelData.lava.delete(key); levelData.spikes.delete(key);
+        const hp = Number(document.getElementById("monsterHpSel").value) || 1;
+        const exist = levelData.monsters.find(m => m.x === tx && m.y === ty);
+        if (exist) exist.hp = hp;
+        else levelData.monsters.push({ x: tx, y: ty, hp });
+      } else if (brush === "start") {
+        if (isStart) {
+          levelData.start.facing = turnDirection(levelData.start.facing, "turn_right");
+          document.getElementById("startFacingSel").value = levelData.start.facing;
+        } else {
+          clearTileContents(key);
+          levelData.start.x = tx; levelData.start.y = ty;
+        }
+      } else if (brush === "goal") {
+        levelData.walls.delete(key); levelData.lava.delete(key); levelData.spikes.delete(key);
+        levelData.goal.x = tx; levelData.goal.y = ty;
+      }
+      resetSimState();
+      refreshAll();
+    }
+
+    const canvas = document.getElementById("editorCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function getTileFromEvent(e) {
+      const r = canvas.getBoundingClientRect();
+      const x = Math.floor(((e.clientX - r.left) / r.width) * GRID_SIZE);
+      const y = Math.floor(((e.clientY - r.top) / r.height) * GRID_SIZE);
+      if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return null;
+      return { x, y };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      isPointerDown = true; pointerBtn = e.button;
+      const tile = getTileFromEvent(e);
+      if (tile) applyBrush(tile.x, tile.y, pointerBtn === 2 ? "floor" : currentBrush);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      const tile = getTileFromEvent(e);
+      hoverTile = tile;
+      document.getElementById("hoverCoord").textContent = tile ? `座標: (${tile.x}, ${tile.y})` : "座標: -";
+      if (isPointerDown && tile) {
+        const b = pointerBtn === 2 ? "floor" : currentBrush;
+        if (b !== "start" && b !== "goal" && b !== "monster") applyBrush(tile.x, tile.y, b);
+      }
+    });
+    window.addEventListener("pointerup", () => { isPointerDown = false; });
+    canvas.addEventListener("pointerleave", () => { hoverTile = null; document.getElementById("hoverCoord").textContent = "座標: -"; });
+
+    // 範本按鈕
+    document.getElementById("tplEmptyBtn").onclick = () => {
+      levelData.walls.clear(); levelData.lava.clear(); levelData.spikes.clear(); levelData.monsters = [];
+      resetSimState(); refreshAll();
+    };
+    document.getElementById("tplWallsBtn").onclick = () => {
+      levelData.lava.clear(); levelData.spikes.clear(); levelData.monsters = []; levelData.walls.clear();
+      for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+        if ((x !== levelData.start.x || y !== levelData.start.y) && (x !== levelData.goal.x || y !== levelData.goal.y)) {
+          levelData.walls.add(`${x},${y}`);
+        }
+      }
+      resetSimState(); refreshAll();
+    };
+    document.getElementById("tplBorderBtn").onclick = () => {
+      levelData.lava.clear(); levelData.spikes.clear(); levelData.monsters = []; levelData.walls.clear();
+      for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+        if ((x === 0 || x === GRID_SIZE - 1 || y === 0 || y === GRID_SIZE - 1) && (x !== levelData.start.x || y !== levelData.start.y) && (x !== levelData.goal.x || y !== levelData.goal.y)) {
+          levelData.walls.add(`${x},${y}`);
+        }
+      }
+      resetSimState(); refreshAll();
+    };
+
+    // 提示路徑編輯器
+    function renderHintEditor() {
+      const list = document.getElementById("segList"); list.innerHTML = "";
+      levelData.hintPattern.forEach((seg, sIdx) => {
+        const card = document.createElement("div"); card.className = "seg-card";
+        const head = document.createElement("div"); head.className = "seg-head";
+        head.innerHTML = `<span style="font-size:13px;font-weight:900;color:#c4b5fd;">區段 ${sIdx + 1}</span>`;
+        const ctrl = document.createElement("div"); ctrl.className = "row";
+
+        const cntLbl = document.createElement("label"); cntLbl.className = "field"; cntLbl.textContent = "Repeat ×";
+        const cntIn = document.createElement("input"); cntIn.type = "number"; cntIn.min = 1; cntIn.max = 8; cntIn.value = seg.count;
+        cntIn.oninput = () => { seg.count = Math.max(1, Math.min(8, Number(cntIn.value) || 1)); refreshAll(false); };
+        cntLbl.appendChild(cntIn);
+
+        const colIn = document.createElement("input"); colIn.type = "color"; colIn.value = seg.color || "#8b5cf6";
+        colIn.oninput = () => { seg.color = colIn.value; exportCode(); };
+
+        const delBtn = document.createElement("button"); delBtn.className = "btn danger"; delBtn.style.padding = "3px 8px"; delBtn.textContent = "刪除";
+        delBtn.onclick = () => { levelData.hintPattern.splice(sIdx, 1); refreshAll(); };
+
+        ctrl.append(cntLbl, colIn, delBtn); head.appendChild(ctrl); card.appendChild(head);
+
+        const pills = document.createElement("div"); pills.className = "step-pills";
+        if (seg.steps.length === 0) pills.innerHTML = `<span style="font-size:12px;color:#64748b;">（請點擊下方按鈕新增動作）</span>`;
+        seg.steps.forEach((st, stIdx) => {
+          const b = document.createElement("button"); b.className = `step-pill sp-${st}`; b.textContent = `${STEP_LABELS[st]} ✕`; b.title = "點擊移除";
+          b.onclick = () => { seg.steps.splice(stIdx, 1); refreshAll(); };
+          pills.appendChild(b);
+        });
+        card.appendChild(pills);
+
+        const adds = document.createElement("div"); adds.className = "add-steps";
+        ["forward", "jump", "turn_left", "turn_right", "attack"].forEach((act) => {
+          const ab = document.createElement("button"); ab.className = "mini-add"; ab.textContent = `+ ${STEP_LABELS[act]}`;
+          ab.onclick = () => { seg.steps.push(act); refreshAll(); };
+          adds.appendChild(ab);
+        });
+        card.appendChild(adds);
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById("addSegBtn").onclick = () => {
+      levelData.hintPattern.push({ count: 2, steps: ["forward"], color: "#8b5cf6" });
+      refreshAll();
+    };
+
+    function calcAutoPar() {
+      let total = 0;
+      levelData.hintPattern.forEach(s => { total += s.count > 1 ? (1 + s.steps.length) : s.steps.length; });
+      return Math.max(1, total);
+    }
+    document.getElementById("autoParBtn").onclick = () => {
+      levelData.par = calcAutoPar();
+      document.getElementById("parInput").value = levelData.par;
+      exportCode();
+    };
+
+    // 驗證 hintPattern 能否通關
+    function validateLevel() {
+      let cx = levelData.start.x, cy = levelData.start.y, cf = levelData.start.facing;
+      const mons = levelData.monsters.map(m => ({ ...m, alive: true }));
+      const pts = [{ x: cx, y: cy }];
+      const box = document.getElementById("validateBox");
+      const fail = (msg) => { box.className = "status-box err"; box.textContent = `❌ ${msg}`; return { ok: false, pts }; };
+
+      if (levelData.hintPattern.length === 0 || levelData.hintPattern.every(s => s.steps.length === 0)) {
+        return fail("請至少新增 1 個提示路徑動作");
+      }
+
+      for (let sIdx = 0; sIdx < levelData.hintPattern.length; sIdx++) {
+        const seg = levelData.hintPattern[sIdx];
+        for (let iter = 0; iter < seg.count; iter++) {
+          for (let stIdx = 0; stIdx < seg.steps.length; stIdx++) {
+            const act = seg.steps[stIdx];
+            const tag = `區段${sIdx + 1} 第${iter + 1}輪 第${stIdx + 1}步(${STEP_LABELS[act]})`;
+            if (act === "turn_left" || act === "turn_right") {
+              cf = turnDirection(cf, act);
+            } else if (act === "attack") {
+              const m = mons.find(mm => mm.alive && mm.x === cx && mm.y === cy);
+              if (!m) return fail(`${tag}：該格沒有活著的怪物！`);
+              m.hp -= 1; if (m.hp <= 0) m.alive = false;
+            } else if (act === "forward") {
+              if (mons.some(mm => mm.alive && mm.x === cx && mm.y === cy)) return fail(`${tag}：未消滅當前怪物就想離開，會被反擊！`);
+              const v = dirToVec(cf); cx += v.dx; cy += v.dy;
+              if (cx < 0 || cx >= GRID_SIZE || cy < 0 || cy >= GRID_SIZE) return fail(`${tag}：超出地圖邊界！`);
+              if (levelData.walls.has(`${cx},${cy}`)) return fail(`${tag}：撞到石牆 (${cx},${cy})！`);
+              if (levelData.lava.has(`${cx},${cy}`)) return fail(`${tag}：踩進岩漿 (${cx},${cy})！`);
+              if (levelData.spikes.has(`${cx},${cy}`)) return fail(`${tag}：踩到尖刺 (${cx},${cy})！`);
+              pts.push({ x: cx, y: cy });
+            } else if (act === "jump") {
+              if (mons.some(mm => mm.alive && mm.x === cx && mm.y === cy)) return fail(`${tag}：未消滅當前怪物就想跳躍！`);
+              const v = dirToVec(cf);
+              const mx = cx + v.dx, my = cy + v.dy;
+              cx += v.dx * 2; cy += v.dy * 2;
+              if (cx < 0 || cx >= GRID_SIZE || cy < 0 || cy >= GRID_SIZE) return fail(`${tag}：跳出地圖邊界！`);
+              if (levelData.walls.has(`${mx},${my}`)) return fail(`${tag}：無法跳過高大石牆 (${mx},${my})！`);
+              if (mons.some(mm => mm.alive && mm.x === mx && mm.y === my)) return fail(`${tag}：無法跳過活著的怪物 (${mx},${my})！`);
+              if (levelData.walls.has(`${cx},${cy}`)) return fail(`${tag}：落點是石牆 (${cx},${cy})！`);
+              if (levelData.lava.has(`${cx},${cy}`)) return fail(`${tag}：不能降落在岩漿 (${cx},${cy})！`);
+              if (levelData.spikes.has(`${cx},${cy}`)) return fail(`${tag}：不能降落在尖刺 (${cx},${cy})！`);
+              pts.push({ x: cx, y: cy });
+            }
+          }
+        }
+      }
+
+      const aliveLeft = mons.filter(m => m.alive).length;
+      if (aliveLeft > 0) return fail(`還有 ${aliveLeft} 隻怪物未消滅！`);
+      if (cx !== levelData.goal.x || cy !== levelData.goal.y) return fail(`終點在 (${levelData.goal.x},${levelData.goal.y})，目前停在 (${cx},${cy})！`);
+
+      box.className = "status-box ok";
+      box.textContent = `✅ 驗證通過！可完美通關（自動計算積木數：${calcAutoPar()}，目前 Par：${levelData.par}）`;
+      return { ok: true, pts };
+    }
+
+    // 匯出程式碼
+    function exportCode() {
+      const openList = [];
+      for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+        if (!levelData.walls.has(`${x},${y}`)) openList.push([x, y]);
+      }
+      const openStr = openList.map(([x, y]) => `[${x},${y}]`).join(",");
+      const monsStr = levelData.monsters.map(m => `{ x: ${m.x}, y: ${m.y}, hp: ${m.hp} }`).join(", ");
+      const lavaStr = [...levelData.lava].map(k => `[${k}]`).join(",");
+      const spikesStr = [...levelData.spikes].map(k => `[${k}]`).join(",");
+      const hintsStr = levelData.hintPattern.map(s =>
+        `    { count: ${s.count}, steps: [${s.steps.map(a => `"${a}"`).join(", ")}], color: "${s.color}" }`
+      ).join(",\n");
+
+      const code = `{
+  par: ${levelData.par},
+  monsterType: "${levelData.monsterType}",
+  start: { x: ${levelData.start.x}, y: ${levelData.start.y}, facing: "${levelData.start.facing}" },
+  goal: { x: ${levelData.goal.x}, y: ${levelData.goal.y} },
+  monsters: [${monsStr}],
+  lava: [${lavaStr}],
+  spikes: [${spikesStr}],
+  trees: makeWalls([${openStr}]),
+  hintPattern: [
+${hintsStr}
+  ]
+},`;
+      document.getElementById("codeOutput").value = code;
+    }
+
+    function refreshAll(rebuildHints = true) {
+      if (rebuildHints) renderHintEditor();
+      validateLevel();
+      exportCode();
+    }
+
+    document.getElementById("copyCodeBtn").onclick = async () => {
+      const ta = document.getElementById("codeOutput");
+      ta.select();
+      try { await navigator.clipboard.writeText(ta.value); } catch (e) { document.execCommand("copy"); }
+      const btn = document.getElementById("copyCodeBtn");
+      btn.textContent = "✅ 已複製！";
+      setTimeout(() => btn.textContent = "📋 複製程式碼", 1400);
+    };
+
+    // 匯入關卡程式碼
+    document.getElementById("importOpenBtn").onclick = () => document.getElementById("importModal").classList.add("show");
+    document.getElementById("importCancelBtn").onclick = () => document.getElementById("importModal").classList.remove("show");
+    document.getElementById("importApplyBtn").onclick = () => {
+      const raw = document.getElementById("importArea").value.trim().replace(/,\s*$/, "");
+      try {
+        const makeWalls = (openList) => {
+          const openSet = new Set(openList.map(([x, y]) => `${x},${y}`));
+          const out = [];
+          for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+            if (!openSet.has(`${x},${y}`)) out.push([x, y]);
+          }
+          return out;
+        };
+        const parsed = (new Function("makeWalls", `return (${raw});`))(makeWalls);
+        levelData.par = parsed.par || 5;
+        levelData.monsterType = parsed.monsterType || "gelcube";
+        levelData.start = { x: parsed.start?.x || 0, y: parsed.start?.y || 0, facing: parsed.start?.facing || "right" };
+        levelData.goal = { x: parsed.goal?.x || 6, y: parsed.goal?.y || 6 };
+        levelData.monsters = (parsed.monsters || []).map(m => ({ x: m.x, y: m.y, hp: m.hp || 1 }));
+        levelData.walls = new Set((parsed.trees || []).map(([x, y]) => `${x},${y}`));
+        levelData.lava = new Set((parsed.lava || []).map(([x, y]) => `${x},${y}`));
+        levelData.spikes = new Set((parsed.spikes || []).map(([x, y]) => `${x},${y}`));
+        levelData.hintPattern = Array.isArray(parsed.hintPattern) ? parsed.hintPattern.map(s => ({ count: s.count || 1, steps: [...(s.steps || [])], color: s.color || "#8b5cf6" })) : [];
+
+        document.getElementById("parInput").value = levelData.par;
+        document.getElementById("monsterTypeSel").value = levelData.monsterType;
+        document.getElementById("startFacingSel").value = levelData.start.facing;
+        document.getElementById("importModal").classList.remove("show");
+        resetSimState(); refreshAll();
+      } catch (err) {
+        alert("解析失敗，請確認貼上的程式碼是完整的 { ... } 關卡物件！\n" + err.message);
+      }
+    };
+
+    // 試跑功能
+    document.getElementById("testResetBtn").onclick = () => resetSimState();
+    document.getElementById("testPlayBtn").onclick = async () => {
+      resetSimState();
+      const myToken = ++testToken;
+      isTesting = true;
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      for (const seg of levelData.hintPattern) {
+        for (let i = 0; i < seg.count; i++) {
+          for (const act of seg.steps) {
+            if (myToken !== testToken) return;
+            if (act === "turn_left" || act === "turn_right") {
+              simHero.facing = turnDirection(simHero.facing, act);
+              await sleep(220);
+            } else if (act === "attack") {
+              simHero.slashTimer = 1.0;
+              const m = simMonsters.find(mm => mm.alive && mm.x === simHero.x && mm.y === simHero.y);
+              if (m) { m.hp -= 1; if (m.hp <= 0) m.alive = false; }
+              await sleep(360);
+            } else if (act === "forward") {
+              const v = dirToVec(simHero.facing);
+              const nx = simHero.x + v.dx, ny = simHero.y + v.dy;
+              if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE || levelData.walls.has(`${nx},${ny}`) || levelData.lava.has(`${nx},${ny}`) || levelData.spikes.has(`${nx},${ny}`)) {
+                simHero.hurtTimer = 1.0; isTesting = false; return;
+              }
+              simHero.x = nx; simHero.y = ny;
+              await sleep(340);
+            } else if (act === "jump") {
+              const v = dirToVec(simHero.facing);
+              const mx = simHero.x + v.dx, my = simHero.y + v.dy;
+              const nx = simHero.x + v.dx * 2, ny = simHero.y + v.dy * 2;
+              if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE || levelData.walls.has(`${mx},${my}`) || levelData.walls.has(`${nx},${cy}`) || levelData.lava.has(`${nx},${ny}`) || levelData.spikes.has(`${nx},${ny}`)) {
+                simHero.hurtTimer = 1.0; isTesting = false; return;
+              }
+              simHero.x = nx; simHero.y = ny; simHero.jumpTimer = 1.0;
+              await sleep(400);
+            }
+          }
+        }
+      }
+      isTesting = false;
+    };
+
+    // 繪圖輔助（精簡版怪物 & D&D 地磚）
+    function drawTileMonster(m, cell, t) {
+      const cx = (m.x + 0.5) * cell, cy = (m.y + 0.54) * cell - Math.abs(Math.sin(t * 4 + m.x)) * 3;
+      const colorMap = {
+        gelcube: "#10b981", goblin: "#84cc16", kobold: "#c2410c", skeleton: "#f1f5f9", zombie: "#4d7c0f",
+        orc: "#65a30d", gnoll: "#b45309", mimic: "#b45309", gargoyle: "#64748b", owlbear: "#92400e",
+        displacer: "#312e81", rustmonster: "#ea580c", bugbear: "#78350f", minotaur: "#78350f", medusa: "#4ade80",
+        mindflayer: "#9333ea", beholder: "#7e22ce", lich: "#4c1d95", reddragon: "#dc2626", balor: "#7f1d1d"
+      };
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(cx, (m.y + 0.82) * cell, cell * 0.24, cell * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = colorMap[levelData.monsterType] || "#ef4444";
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, cell * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx - 7, cy - 3, 4.5, 0, Math.PI * 2); ctx.arc(cx + 7, cy - 3, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(cx - 7, cy - 3, 2, 0, Math.PI * 2); ctx.arc(cx + 7, cy - 3, 2, 0, Math.PI * 2); ctx.fill();
+      if (m.hp > 0) {
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(cx - 18, cy - cell * 0.38, 36, 16, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ef4444"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(`❤️${m.hp}`, cx, cy - cell * 0.38 + 8.5);
+      }
+      ctx.restore();
+    }
+
+    function drawLoop(ts) {
+      const t = ts / 1000, cell = canvas.width / GRID_SIZE;
+      simHero.renderX += (simHero.x - simHero.renderX) * 0.28;
+      simHero.renderY += (simHero.y - simHero.renderY) * 0.28;
+      if (simHero.jumpTimer > 0) simHero.jumpTimer = Math.max(0, simHero.jumpTimer - 0.05);
+      if (simHero.slashTimer > 0) simHero.slashTimer = Math.max(0, simHero.slashTimer - 0.05);
+      if (simHero.hurtTimer > 0) simHero.hurtTimer = Math.max(0, simHero.hurtTimer - 0.04);
+
+      // 地板
+      for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+        ctx.fillStyle = (x + y) % 2 === 0 ? "#433e56" : "#373248";
+        ctx.fillRect(x * cell, y * cell, cell, cell);
+        ctx.strokeStyle = "rgba(15,23,42,0.55)"; ctx.lineWidth = 2; ctx.strokeRect(x * cell, y * cell, cell, cell);
+      }
+
+      // 岩漿
+      levelData.lava.forEach((k) => {
+        const [x, y] = k.split(",").map(Number);
+        ctx.fillStyle = "#1c1917"; ctx.fillRect(x * cell + 6, y * cell + 6, cell - 12, cell - 12);
+        ctx.fillStyle = "#f97316"; ctx.fillRect(x * cell + 12, y * cell + 12, cell - 24, cell - 24);
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc((x + 0.5) * cell, (y + 0.5) * cell, 6 + Math.sin(t * 5 + x) * 2, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 尖刺
+      levelData.spikes.forEach((k) => {
+        const [x, y] = k.split(",").map(Number);
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(x * cell + 8, y * cell + 8, cell - 16, cell - 16);
+        ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.5;
+        for (const rx of [0.3, 0.5, 0.7]) for (const ry of [0.42, 0.72]) {
+          const px = (x + rx) * cell, py = (y + ry) * cell;
+          ctx.beginPath(); ctx.moveTo(px - 6, py); ctx.lineTo(px, py - 14); ctx.lineTo(px + 6, py); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      });
+
+      // 石牆
+      levelData.walls.forEach((k) => {
+        const [x, y] = k.split(",").map(Number);
+        ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.roundRect(x * cell + 5, y * cell + 5, cell - 10, cell - 10, 8); ctx.fill();
+        ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.roundRect(x * cell + 8, y * cell + 7, cell - 16, cell - 18, 6); ctx.fill();
+      });
+
+      // 起點與終點
+      const sx = (levelData.start.x + 0.5) * cell, sy = (levelData.start.y + 0.5) * cell;
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx, sy, cell * 0.34, 0, Math.PI * 2); ctx.stroke();
+
+      const gx = (levelData.goal.x + 0.5) * cell, gy = (levelData.goal.y + 0.5) * cell;
+      ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.roundRect(gx - cell * 0.3, gy - cell * 0.25, cell * 0.6, cell * 0.52, 8); ctx.fill();
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(gx, gy + 4, cell * 0.16, 0, Math.PI * 2); ctx.fill();
+
+      // 怪物
+      const monsToDraw = isTesting ? simMonsters.filter(m => m.alive) : levelData.monsters;
+      monsToDraw.forEach(m => drawTileMonster(m, cell, t));
+
+      // 勇者
+      const jumpArc = simHero.jumpTimer > 0 ? Math.sin(simHero.jumpTimer * Math.PI) * cell * 0.45 : 0;
+      const hx = (simHero.renderX + 0.5) * cell, hy = (simHero.renderY + 0.52) * cell - jumpArc;
+      if (window.HeroCharacter && typeof window.HeroCharacter.draw === "function") {
+        window.HeroCharacter.draw(ctx, hx, hy, cell, t, 1.0, simHero.hurtTimer, simHero.slashTimer, false, simHero.facing, 1);
+      }
+
+      // 提示路徑預覽
+      if (document.getElementById("showHintChk").checked) {
+        let cx = levelData.start.x, cy = levelData.start.y, cf = levelData.start.facing;
+        levelData.hintPattern.forEach((seg) => {
+          const pts = [{ x: cx, y: cy }];
+          for (let i = 0; i < seg.count; i++) {
+            seg.steps.forEach((act) => {
+              if (act === "forward") { const v = dirToVec(cf); cx += v.dx; cy += v.dy; pts.push({ x: cx, y: cy }); }
+              else if (act === "jump") { const v = dirToVec(cf); cx += v.dx * 2; cy += v.dy * 2; pts.push({ x: cx, y: cy }); }
+              else if (act === "turn_left" || act === "turn_right") { cf = turnDirection(cf, act); }
+            });
+          }
+          if (pts.length > 1) {
+            ctx.save(); ctx.strokeStyle = seg.color || "#fde047"; ctx.lineWidth = 4; ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.moveTo((pts[0].x + 0.5) * cell, (pts[0].y + 0.5) * cell);
+            for (let k = 1; k < pts.length; k++) ctx.lineTo((pts[k].x + 0.5) * cell, (pts[k].y + 0.5) * cell);
+            ctx.stroke(); ctx.restore();
+          }
+        });
+      }
+
+      // 滑鼠懸停框
+      if (hoverTile) {
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3;
+        ctx.strokeRect(hoverTile.x * cell + 2, hoverTile.y * cell + 2, cell - 4, cell - 4);
+      }
+
+      requestAnimationFrame(drawLoop);
+    }
+
+    resetSimState();
+    refreshAll();
+    requestAnimationFrame(drawLoop);
+  </script>
+</body>
+</html>
