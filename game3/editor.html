@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D&D 7×7 地圖編輯器</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{margin:0;padding:12px 16px;min-height:100vh;font-family:"Segoe UI","Nunito",sans-serif;background:linear-gradient(135deg,#0f1021 0%,#1e1b33 50%,#131122 100%);color:#f8fafc;}
+    .header{max-width:1360px;margin:0 auto 12px;background:#1e293b;border:2px solid #d97706;border-radius:14px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+    .title{font-size:20px;font-weight:900;color:#fde047;display:flex;align-items:center;gap:8px;}
+    .top-btns{display:flex;gap:8px;flex-wrap:wrap;}
+    .btn{border:none;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:800;cursor:pointer;color:#fff;background:#3b82f6;box-shadow:0 3px 0 #1d4ed8;transition:transform .1s;}
+    .btn:active{transform:translateY(2px);}
+    .btn.warn{background:#f59e0b;box-shadow:0 3px 0 #b45309;} .btn.danger{background:#ef4444;box-shadow:0 3px 0 #b91c1c;}
+    .btn.ok{background:#22c55e;box-shadow:0 3px 0 #15803d;} .btn.purple{background:#8b5cf6;box-shadow:0 3px 0 #6d28d9;}
+    .btn.slate{background:#475569;box-shadow:0 3px 0 #334155;}
+    .layout{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:550px minmax(0,1fr);gap:16px;align-items:start;}
+    @media(max-width:1060px){.layout{grid-template-columns:1fr;}}
+    .panel{background:#1e293b;border:2px solid #475569;border-radius:16px;padding:14px;box-shadow:0 10px 25px rgba(0,0,0,.4);}
+    .stage-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+    canvas#editorCanvas{width:100%;max-width:520px;aspect-ratio:1/1;border-radius:14px;border:4px solid #475569;background:#262235;cursor:crosshair;display:block;}
+    .canvas-tip{font-size:12px;color:#cbd5e1;text-align:center;}
+    .right-col{display:flex;flex-direction:column;gap:12px;}
+    .sec-title{font-size:14px;font-weight:900;color:#fbbf24;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    .brush-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:7px;}
+    .brush-btn{border:2px solid #475569;border-radius:11px;padding:7px 6px;background:#0f172a;color:#e2e8f0;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .12s;}
+    .brush-btn:hover{border-color:#94a3b8;}
+    .brush-btn.active{background:#312e81;border-color:#fde047;color:#fde047;box-shadow:0 0 12px rgba(250,204,21,.35);}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+    label.field{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#cbd5e1;}
+    select,input[type="number"]{background:#0f172a;color:#f8fafc;border:2px solid #475569;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:700;}
+    input[type="number"]{width:64px;}
+    .seg-list{display:flex;flex-direction:column;gap:8px;}
+    .seg-card{background:#0f172a;border:2px solid #475569;border-radius:12px;padding:8px 10px;}
+    .seg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+    .step-pills{display:flex;flex-wrap:wrap;gap:5px;min-height:26px;align-items:center;margin-bottom:6px;}
+    .step-pill{border:none;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:800;color:#fff;cursor:pointer;}
+    .sp-forward{background:#3b82f6;}.sp-open_chest{background:#d97706;}.sp-turn_left,.sp-turn_right{background:#0ea5e9;}.sp-attack{background:#ef4444;}
+    .add-steps{display:flex;flex-wrap:wrap;gap:5px;}
+    .mini-add{border:1px solid #475569;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:800;background:#1e293b;color:#e2e8f0;cursor:pointer;}
+    .mini-add:hover{border-color:#fde047;color:#fde047;}
+    .status-box{padding:8px 12px;border-radius:10px;font-size:13px;font-weight:800;margin-top:8px;line-height:1.4;}
+    .status-box.ok{background:rgba(34,197,94,.18);border:2px solid #22c55e;color:#86efac;}
+    .status-box.warn{background:rgba(245,158,11,.18);border:2px solid #f59e0b;color:#fde68a;}
+    .status-box.err{background:rgba(239,68,68,.18);border:2px solid #ef4444;color:#fca5a5;}
+    textarea#codeOutput{width:100%;height:150px;background:#0b1020;color:#a5f3fc;border:2px solid #475569;border-radius:10px;padding:10px;font-family:Consolas,monospace;font-size:12px;resize:vertical;}
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:900;}
+    .modal-bg.show{display:flex;}
+    .modal{background:#1e293b;border:3px solid #6366f1;border-radius:18px;padding:18px;width:min(580px,92vw);}
+    .modal textarea{width:100%;height:190px;background:#0f172a;color:#e2e8f0;border:2px solid #475569;border-radius:10px;padding:10px;font-family:Consolas,monospace;font-size:12px;margin:10px 0;}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title"><span>🐉</span><span>D&D 7×7 地圖編輯器（含寶箱／問號雲／問號怪+寶／裝飾陷阱）</span></div>
+    <div class="top-btns">
+      <button class="btn slate" id="tplEmptyBtn">⬜ 全空地板</button>
+      <button class="btn slate" id="tplWallsBtn">🧱 全部填滿石牆</button>
+      <button class="btn slate" id="tplMysteryBtn">❓ 問號雲範例</button>
+      <button class="btn purple" id="importOpenBtn">📥 匯入關卡程式碼</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="panel stage-wrap">
+      <canvas id="editorCanvas" width="560" height="560" oncontextmenu="return false;"></canvas>
+      <div class="row" style="width:100%;justify-content:space-between;">
+        <div class="row">
+          <button class="btn ok" id="testPlayBtn">▶️ 試跑提示路徑</button>
+          <button class="btn warn" id="testResetBtn">🔄 重置位置</button>
+        </div>
+        <label class="field"><input type="checkbox" id="showHintChk" checked /> 顯示路徑預覽</label>
+      </div>
+      <div class="canvas-tip">💡 左鍵點擊／拖曳繪製；右鍵點擊清除該格（恢復地板）。岩漿／尖刺為純裝飾圖示。</div>
+    </div>
+
+    <div class="right-col">
+      <div class="panel">
+        <div class="sec-title"><span>🎨 1. 地圖筆刷</span><span id="hoverCoord" style="color:#94a3b8;font-size:12px;">座標: -</span></div>
+        <div class="brush-grid" id="brushGrid">
+          <button class="brush-btn active" data-brush="floor">🟩 通路地板</button>
+          <button class="brush-btn" data-brush="wall">🧱 石牆障礙</button>
+          <button class="brush-btn" data-brush="monster">👹 固定怪物</button>
+          <button class="brush-btn" data-brush="chest">📦 固定寶箱</button>
+          <button class="brush-btn" data-brush="mystery_monster">❓👹 問號怪物雲</button>
+          <button class="brush-btn" data-brush="mystery_chest">❓📦 問號寶箱雲</button>
+          <button class="brush-btn" data-brush="mystery_both">❓👹📦 問號怪+寶</button>
+          <button class="brush-btn" data-brush="lava">🌋 岩漿(裝飾)</button>
+          <button class="brush-btn" data-brush="spikes">⚠️ 尖刺(裝飾)</button>
+          <button class="brush-btn" data-brush="start">🧙 起點</button>
+          <button class="brush-btn" data-brush="goal">🚪 傳送門終點</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <label class="field">起始面向：
+            <select id="startFacingSel">
+              <option value="right">➡️ Right (右)</option><option value="down">⬇️ Down (下)</option>
+              <option value="left">⬅️ Left (左)</option><option value="up">⬆️ Up (上)</option>
+            </select>
+          </label>
+          <label class="field">怪物種類：<select id="monsterTypeSel"></select></label>
+          <label class="field">怪物血量：
+            <select id="monsterHpSel"><option value="1">1 ❤️ (1🪙)</option><option value="2">2 ❤️ (2🪙)</option><option value="3">3 ❤️ (3🪙)</option><option value="4">4 ❤️ (4🪙)</option></select>
+          </label>
+          <label class="field">寶箱金幣：
+            <select id="chestCoinsSel"><option value="1">1 🪙</option><option value="2" selected>2 🪙</option><option value="3">3 🪙</option><option value="5">5 🪙</option></select>
+          </label>
+          <label class="field"><input type="checkbox" id="isLogicChk" checked /> 標記為 If/Else 邏輯關 (粉框)</label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-title">
+          <span>🧩 2. 提示路徑 (hintPattern) 與檢查</span>
+          <div class="row">
+            <label class="field">Par：<input type="number" id="parInput" min="1" max="40" value="5" /></label>
+            <button class="btn slate" id="autoParBtn">🔢 自動 Par</button>
+            <button class="btn purple" id="addSegBtn">+ 新增區段</button>
+          </div>
+        </div>
+        <div class="seg-list" id="segList"></div>
+        <div class="status-box ok" id="validateBox"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-title">
+          <span>📤 3. 匯出程式碼（直接貼入 index.html 的 LEVELS 陣列）</span>
+          <button class="btn ok" id="copyCodeBtn">📋 複製程式碼</button>
+        </div>
+        <textarea id="codeOutput" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="importModal">
+    <div class="modal">
+      <div class="sec-title"><span>📥 貼上關卡程式碼（例如 { par: 5, ... }）</span></div>
+      <textarea id="importArea" placeholder="把 index.html 裡的某個關卡物件 { ... } 貼在這裡..."></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn slate" id="importCancelBtn">取消</button>
+        <button class="btn ok" id="importApplyBtn">確定匯入</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./hero.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const GRID_SIZE = 7, DIRS = ["up", "right", "down", "left"];
+    const MONSTER_NAMES = {
+      gelcube:"Gelatinous Cube (凝膠方塊)", goblin:"Goblin Raider (哥布林)", kobold:"Kobold Scout (狗頭人)", skeleton:"Skeleton Warrior (骷髏戰士)",
+      zombie:"Dungeon Zombie (地城殭屍)", orc:"Orc Brute (半獸人)", gnoll:"Gnoll Hunter (豺狼人)", mimic:"Treasure Mimic (寶箱怪)",
+      gargoyle:"Stone Gargoyle (石像鬼)", owlbear:"Owlbear (梟熊)", displacer:"Displacer Beast (移位獸)", rustmonster:"Rust Monster (鏽蝕怪)",
+      bugbear:"Bugbear Chief (熊地精)", minotaur:"Minotaur (牛頭人)", medusa:"Medusa (梅杜莎)", mindflayer:"Mind Flayer (奪心魔)",
+      beholder:"Beholder (眼魔)", lich:"Arch Lich (巫妖)", reddragon:"Ancient Red Dragon (上古紅龍)", balor:"Balor Demon Lord (炎魔領主)"
+    };
+    const STEP_LABELS = { forward:"Forward", open_chest:"Open Chest", turn_left:"Turn L", turn_right:"Turn R", attack:"Attack" };
+
+    let levelData = {
+      par: 9, isLogic: true, monsterType: "bugbear",
+      start: { x: 0, y: 3, facing: "right" }, goal: { x: 6, y: 3 },
+      walls: new Set(), lava: new Set(), spikes: new Set(),
+      monsters: [], mysteryMonsters: [{ x: 2, y: 3, hp: 2 }, { x: 5, y: 3, hp: 1 }],
+      chests: [], mysteryChests: [{ x: 1, y: 3, coins: 2 }, { x: 4, y: 3, coins: 2 }],
+      mysteryBoth: [{ x: 3, y: 3, hp: 2, coins: 3 }],
+      hintPattern: [{ count: 2, steps: ["forward", "forward", "attack", "forward"], color: "#db2777" }]
+    };
+
+    function loadMysteryTemplate() {
+      levelData = {
+        par: 9, isLogic: true, monsterType: "bugbear",
+        start: { x: 0, y: 3, facing: "right" }, goal: { x: 6, y: 3 },
+        walls: new Set(), lava: new Set(["0,1","6,5"]), spikes: new Set(["2,1","4,5"]),
+        monsters: [], mysteryMonsters: [{ x: 2, y: 3, hp: 2 }, { x: 5, y: 3, hp: 1 }],
+        chests: [], mysteryChests: [{ x: 1, y: 3, coins: 2 }, { x: 4, y: 3, coins: 2 }],
+        mysteryBoth: [{ x: 3, y: 3, hp: 2, coins: 3 }],
+        hintPattern: [{ count: 2, steps: ["forward", "forward", "attack", "forward"], color: "#db2777" }]
+      };
+      const open = new Set(["0,3","1,3","2,3","3,3","4,3","5,3","6,3"]);
+      for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) if (!open.has(`${x},${y}`)) levelData.walls.add(`${x},${y}`);
+    }
+    loadMysteryTemplate();
+
+    let currentBrush = "floor", isPointerDown = false, pointerBtn = 0, hoverTile = null, isTesting = false, testToken = 0;
+    let simHero = { x:0, y:3, renderX:0, renderY:3, facing:"right", slashTimer:0, hurtTimer:0 };
+    let simMonsters = [], simChests = [];
+
+    function dirToVec(d){ return d==="up"?{dx:0,dy:-1}:(d==="down"?{dx:0,dy:1}:(d==="left"?{dx:-1,dy:0}:{dx:1,dy:0})); }
+    function turnDirection(d,t){ return DIRS[(Math.max(0,DIRS.indexOf(d))+(t==="turn_right"?1:3))%4]; }
+
+    function resetSimState() {
+      testToken++; isTesting = false;
+      simHero = { x: levelData.start.x, y: levelData.start.y, renderX: levelData.start.x, renderY: levelData.start.y, facing: levelData.start.facing, slashTimer: 0, hurtTimer: 0 };
+
+      const rolledB = levelData.mysteryBoth.map(b => ({
+        ...b,
+        actualKind: Math.random() < 0.5 ? "monster" : "chest"
+      }));
+      if (rolledB.length >= 2 && rolledB.every(b => b.actualKind === rolledB[0].actualKind)) {
+        const fi = Math.floor(Math.random() * rolledB.length);
+        rolledB[fi].actualKind = rolledB[fi].actualKind === "monster" ? "chest" : "monster";
+      }
+      const simBM = rolledB.filter(b => b.actualKind === "monster").map(b => ({ x: b.x, y: b.y, hp: b.hp }));
+      const simBC = rolledB.filter(b => b.actualKind === "chest").map(c => ({ x: c.x, y: c.y, coins: c.coins }));
+
+      simMonsters = [...levelData.monsters, ...levelData.mysteryMonsters, ...simBM].map(m => ({ ...m, maxHp: m.hp, alive: true }));
+      simChests = [...levelData.chests, ...levelData.mysteryChests, ...simBC].map(c => ({ ...c, opened: false, openAnim: 0 }));
+    }
+
+    const mSel = $("monsterTypeSel");
+    Object.entries(MONSTER_NAMES).forEach(([k, l]) => { const o = document.createElement("option"); o.value = k; o.textContent = l; mSel.appendChild(o); });
+    function syncUIInputs() {
+      mSel.value = levelData.monsterType; $("startFacingSel").value = levelData.start.facing;
+      $("parInput").value = levelData.par; $("isLogicChk").checked = !!levelData.isLogic;
+    }
+    mSel.onchange = () => { levelData.monsterType = mSel.value; refreshAll(); };
+    $("startFacingSel").onchange = e => { levelData.start.facing = e.target.value; resetSimState(); refreshAll(); };
+    $("parInput").oninput = e => { levelData.par = Math.max(1, Number(e.target.value) || 1); exportCode(); };
+    $("isLogicChk").onchange = e => { levelData.isLogic = e.target.checked; exportCode(); };
+
+    document.querySelectorAll(".brush-btn").forEach(btn => {
+      btn.onclick = () => { document.querySelectorAll(".brush-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentBrush = btn.dataset.brush; };
+    });
+
+    function clearTileObjects(key) {
+      levelData.walls.delete(key);
+      levelData.monsters = levelData.monsters.filter(m => `${m.x},${m.y}` !== key);
+      levelData.mysteryMonsters = levelData.mysteryMonsters.filter(m => `${m.x},${m.y}` !== key);
+      levelData.chests = levelData.chests.filter(c => `${c.x},${c.y}` !== key);
+      levelData.mysteryChests = levelData.mysteryChests.filter(c => `${c.x},${c.y}` !== key);
+      levelData.mysteryBoth = levelData.mysteryBoth.filter(b => `${b.x},${b.y}` !== key);
+    }
+
+    function applyBrush(tx, ty, brush) {
+      if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) return;
+      const key = `${tx},${ty}`, isStart = levelData.start.x === tx && levelData.start.y === ty, isGoal = levelData.goal.x === tx && levelData.goal.y === ty;
+      const hp = Number($("monsterHpSel").value) || 1, coins = Number($("chestCoinsSel").value) || 2;
+
+      if (brush === "floor") { clearTileObjects(key); levelData.lava.delete(key); levelData.spikes.delete(key); }
+      else if (brush === "wall") { if (isStart || isGoal) return; clearTileObjects(key); levelData.lava.delete(key); levelData.spikes.delete(key); levelData.walls.add(key); }
+      else if (brush === "lava") { levelData.walls.delete(key); levelData.spikes.delete(key); levelData.lava.add(key); }
+      else if (brush === "spikes") { levelData.walls.delete(key); levelData.lava.delete(key); levelData.spikes.add(key); }
+      else if (brush === "monster") { if (isStart) return; clearTileObjects(key); levelData.monsters.push({ x: tx, y: ty, hp }); }
+      else if (brush === "chest") { if (isStart) return; clearTileObjects(key); levelData.chests.push({ x: tx, y: ty, coins }); }
+      else if (brush === "mystery_monster") { if (isStart) return; clearTileObjects(key); levelData.mysteryMonsters.push({ x: tx, y: ty, hp }); }
+      else if (brush === "mystery_chest") { if (isStart) return; clearTileObjects(key); levelData.mysteryChests.push({ x: tx, y: ty, coins }); }
+      else if (brush === "mystery_both") { if (isStart) return; clearTileObjects(key); levelData.mysteryBoth.push({ x: tx, y: ty, hp, coins }); }
+      else if (brush === "start") {
+        if (isStart) { levelData.start.facing = turnDirection(levelData.start.facing, "turn_right"); $("startFacingSel").value = levelData.start.facing; }
+        else { clearTileObjects(key); levelData.start.x = tx; levelData.start.y = ty; }
+      } else if (brush === "goal") { levelData.walls.delete(key); levelData.goal.x = tx; levelData.goal.y = ty; }
+      resetSimState(); refreshAll();
+    }
+
+    const canvas = $("editorCanvas"), ctx = canvas.getContext("2d");
+    function getTileFromEvent(e) {
+      const r = canvas.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width) * GRID_SIZE), y = Math.floor(((e.clientY - r.top) / r.height) * GRID_SIZE);
+      return (x >= 0 && x < GRID_SIZE && y >= 0 && y < GRID_SIZE) ? { x, y } : null;
+    }
+    canvas.addEventListener("pointerdown", e => { isPointerDown = true; pointerBtn = e.button; const t = getTileFromEvent(e); if (t) applyBrush(t.x, t.y, pointerBtn === 2 ? "floor" : currentBrush); });
+    canvas.addEventListener("pointermove", e => {
+      const t = getTileFromEvent(e); hoverTile = t; $("hoverCoord").textContent = t ? `座標: (${t.x}, ${t.y})` : "座標: -";
+      if (isPointerDown && t) { const b = pointerBtn === 2 ? "floor" : currentBrush; if (!["start","goal","monster","chest","mystery_monster","mystery_chest","mystery_both"].includes(b)) applyBrush(t.x, t.y, b); }
+    });
+    window.addEventListener("pointerup", () => { isPointerDown = false; });
+    canvas.addEventListener("pointerleave", () => { hoverTile = null; $("hoverCoord").textContent = "座標: -"; });
+
+    $("tplEmptyBtn").onclick = () => { levelData.walls.clear(); levelData.lava.clear(); levelData.spikes.clear(); levelData.monsters = []; levelData.mysteryMonsters = []; levelData.chests = []; levelData.mysteryChests = []; levelData.mysteryBoth = []; resetSimState(); refreshAll(); };
+    $("tplWallsBtn").onclick = () => { levelData.lava.clear(); levelData.spikes.clear(); levelData.monsters = []; levelData.mysteryMonsters = []; levelData.chests = []; levelData.mysteryChests = []; levelData.mysteryBoth = []; levelData.walls.clear(); for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) if ((x !== levelData.start.x || y !== levelData.start.y) && (x !== levelData.goal.x || y !== levelData.goal.y)) levelData.walls.add(`${x},${y}`); resetSimState(); refreshAll(); };
+    $("tplMysteryBtn").onclick = () => { loadMysteryTemplate(); syncUIInputs(); resetSimState(); refreshAll(); };
+
+    function renderHintEditor() {
+      const list = $("segList"); list.innerHTML = "";
+      levelData.hintPattern.forEach((seg, sIdx) => {
+        const card = document.createElement("div"); card.className = "seg-card";
+        const head = document.createElement("div"); head.className = "seg-head";
+        head.innerHTML = `<span style="font-size:13px;font-weight:900;color:#c4b5fd;">區段 ${sIdx + 1}</span>`;
+        const ctrl = document.createElement("div"); ctrl.className = "row";
+        const cl = document.createElement("label"); cl.className = "field"; cl.textContent = "Repeat ×";
+        const ci = document.createElement("input"); ci.type = "number"; ci.min = 1; ci.max = 8; ci.value = seg.count;
+        ci.oninput = () => { seg.count = Math.max(1, Math.min(8, Number(ci.value) || 1)); refreshAll(false); };
+        cl.appendChild(ci);
+        const col = document.createElement("input"); col.type = "color"; col.value = seg.color || "#db2777";
+        col.oninput = () => { seg.color = col.value; exportCode(); };
+        const db = document.createElement("button"); db.className = "btn danger"; db.style.padding = "3px 8px"; db.textContent = "刪除";
+        db.onclick = () => { levelData.hintPattern.splice(sIdx, 1); refreshAll(); };
+        ctrl.append(cl, col, db); head.appendChild(ctrl); card.appendChild(head);
+
+        const pills = document.createElement("div"); pills.className = "step-pills";
+        if (seg.steps.length === 0) pills.innerHTML = `<span style="font-size:12px;color:#64748b;">（請點下方按鈕新增動作）</span>`;
+        seg.steps.forEach((st, stIdx) => { const b = document.createElement("button"); b.className = `step-pill sp-${st}`; b.textContent = `${STEP_LABELS[st]} ✕`; b.onclick = () => { seg.steps.splice(stIdx, 1); refreshAll(); }; pills.appendChild(b); });
+        card.appendChild(pills);
+
+        const adds = document.createElement("div"); adds.className = "add-steps";
+        ["forward", "open_chest", "turn_left", "turn_right", "attack"].forEach(act => { const ab = document.createElement("button"); ab.className = "mini-add"; ab.textContent = `+ ${STEP_LABELS[act]}`; ab.onclick = () => { seg.steps.push(act); refreshAll(); }; adds.appendChild(ab); });
+        card.appendChild(adds); list.appendChild(card);
+      });
+    }
+    $("addSegBtn").onclick = () => { levelData.hintPattern.push({ count: 2, steps: ["forward"], color: "#db2777" }); refreshAll(); };
+    function calcAutoPar() { let tot = 0; levelData.hintPattern.forEach(s => tot += s.count > 1 ? (1 + s.steps.length) : s.steps.length); return Math.max(1, tot); }
+    $("autoParBtn").onclick = () => { levelData.par = calcAutoPar(); $("parInput").value = levelData.par; exportCode(); };
+
+    function validateLevel() {
+      let cx = levelData.start.x, cy = levelData.start.y, cf = levelData.start.facing;
+      const visited = new Set([`${cx},${cy}`]), box = $("validateBox");
+      const setBox = (cls, msg) => { box.className = `status-box ${cls}`; box.textContent = msg; };
+      if (levelData.hintPattern.length === 0 || levelData.hintPattern.every(s => s.steps.length === 0)) return setBox("err", "❌ 請至少新增 1 個提示路徑動作");
+
+      for (let sIdx = 0; sIdx < levelData.hintPattern.length; sIdx++) {
+        const seg = levelData.hintPattern[sIdx];
+        for (let iter = 0; iter < seg.count; iter++) {
+          for (let stIdx = 0; stIdx < seg.steps.length; stIdx++) {
+            const act = seg.steps[stIdx], tag = `區段${sIdx + 1} 第${iter + 1}輪 第${stIdx + 1}步`;
+            if (act === "turn_left" || act === "turn_right") cf = turnDirection(cf, act);
+            else if (act === "forward") {
+              const v = dirToVec(cf); cx += v.dx; cy += v.dy;
+              if (cx < 0 || cx >= GRID_SIZE || cy < 0 || cy >= GRID_SIZE) return setBox("err", `❌ ${tag}：超出邊界！`);
+              if (levelData.walls.has(`${cx},${cy}`)) return setBox("err", `❌ ${tag}：撞到石牆 (${cx},${cy})！`);
+              visited.add(`${cx},${cy}`);
+            }
+          }
+        }
+      }
+      if (cx !== levelData.goal.x || cy !== levelData.goal.y) return setBox("err", `❌ 終點在 (${levelData.goal.x},${levelData.goal.y})，目前路徑停在 (${cx},${cy})！`);
+      const missed = [...levelData.monsters, ...levelData.mysteryMonsters, ...levelData.mysteryBoth, ...levelData.chests, ...levelData.mysteryChests].filter(o => !visited.has(`${o.x},${o.y}`));
+      if (missed.length > 0) return setBox("warn", `⚠️ 路徑抵達終點，但未經過 (${missed[0].x},${missed[0].y}) 的怪物或寶箱！`);
+      setBox("ok", `✅ 路徑檢查通過！可經過所有怪物／寶箱並抵達終點（純移動自動 Par：${calcAutoPar()}；若含 If/Else 請依實際積木數填寫）`);
+    }
+
+    function exportCode() {
+      const open = [];
+      for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) if (!levelData.walls.has(`${x},${y}`)) open.push([x, y]);
+      const fmtPts = set => [...set].map(k => `[${k}]`).join(",");
+      const fmtM = arr => arr.map(m => `{ x: ${m.x}, y: ${m.y}, hp: ${m.hp} }`).join(", ");
+      const fmtC = arr => arr.map(c => `{ x: ${c.x}, y: ${c.y}, coins: ${c.coins} }`).join(", ");
+      const fmtB = arr => arr.map(b => `{ x: ${b.x}, y: ${b.y}, hp: ${b.hp}, coins: ${b.coins} }`).join(", ");
+      const hints = levelData.hintPattern.map(s => `    { count: ${s.count}, steps: [${s.steps.map(a => `"${a}"`).join(", ")}], color: "${s.color}" }`).join(",\n");
+
+      const lines = [
+        `{`,
+        `  par: ${levelData.par},${levelData.isLogic ? ` isLogic: true,` : ""} monsterType: "${levelData.monsterType}",`,
+        `  start: { x: ${levelData.start.x}, y: ${levelData.start.y}, facing: "${levelData.start.facing}" }, goal: { x: ${levelData.goal.x}, y: ${levelData.goal.y} },`,
+        `  monsters: [${fmtM(levelData.monsters)}],`
+      ];
+      if (levelData.mysteryMonsters.length) lines.push(`  mysteryMonsters: [${fmtM(levelData.mysteryMonsters)}],`);
+      if (levelData.mysteryBoth.length) lines.push(`  mysteryBoth: [${fmtB(levelData.mysteryBoth)}],`);
+      lines.push(`  chests: [${fmtC(levelData.chests)}],`);
+      if (levelData.mysteryChests.length) lines.push(`  mysteryChests: [${fmtC(levelData.mysteryChests)}],`);
+      if (levelData.lava.size) lines.push(`  lava: [${fmtPts(levelData.lava)}],`);
+      if (levelData.spikes.size) lines.push(`  spikes: [${fmtPts(levelData.spikes)}],`);
+      lines.push(`  trees: makeWalls([${open.map(([x, y]) => `[${x},${y}]`).join(",")}]),`);
+      lines.push(`  hintPattern: [\n${hints}\n  ]\n},`);
+      $("codeOutput").value = lines.join("\n");
+    }
+
+    function refreshAll(rebuild = true) { if (rebuild) renderHintEditor(); validateLevel(); exportCode(); }
+
+    $("copyCodeBtn").onclick = async () => {
+      const ta = $("codeOutput"); ta.select();
+      try { await navigator.clipboard.writeText(ta.value); } catch (e) { document.execCommand("copy"); }
+      $("copyCodeBtn").textContent = "✅ 已複製！"; setTimeout(() => $("copyCodeBtn").textContent = "📋 複製程式碼", 1400);
+    };
+
+    $("importOpenBtn").onclick = () => $("importModal").classList.add("show");
+    $("importCancelBtn").onclick = () => $("importModal").classList.remove("show");
+    $("importApplyBtn").onclick = () => {
+      const raw = $("importArea").value.trim().replace(/,\s*$/, "");
+      try {
+        const makeWalls = open => { const s = new Set(open.map(([x, y]) => `${x},${y}`)), w = []; for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) if (!s.has(`${x},${y}`)) w.push([x, y]); return w; };
+        const p = (new Function("makeWalls", `return (${raw});`))(makeWalls);
+        levelData.par = p.par || 5; levelData.isLogic = !!p.isLogic; levelData.monsterType = p.monsterType || "gelcube";
+        levelData.start = { x: p.start?.x||0, y: p.start?.y||0, facing: p.start?.facing||"right" };
+        levelData.goal = { x: p.goal?.x||6, y: p.goal?.y||6 };
+        levelData.monsters = (p.monsters||[]).map(m => ({ x:m.x, y:m.y, hp:m.hp||1 }));
+        levelData.mysteryMonsters = (p.mysteryMonsters||[]).map(m => ({ x:m.x, y:m.y, hp:m.hp||1 }));
+        levelData.mysteryBoth = (p.mysteryBoth||[]).map(b => ({ x:b.x, y:b.y, hp:b.hp||1, coins:b.coins||2 }));
+        levelData.chests = (p.chests||[]).map(c => ({ x:c.x, y:c.y, coins:c.coins||2 }));
+        levelData.mysteryChests = (p.mysteryChests||[]).map(c => ({ x:c.x, y:c.y, coins:c.coins||2 }));
+        levelData.walls = new Set((p.trees||[]).map(([x, y]) => `${x},${y}`));
+        levelData.lava = new Set((p.lava||[]).map(([x, y]) => `${x},${y}`));
+        levelData.spikes = new Set((p.spikes||[]).map(([x, y]) => `${x},${y}`));
+        levelData.hintPattern = Array.isArray(p.hintPattern) ? p.hintPattern.map(s => ({ count:s.count||1, steps:[...(s.steps||[])], color:s.color||"#db2777" })) : [];
+        syncUIInputs(); $("importModal").classList.remove("show"); resetSimState(); refreshAll();
+      } catch (err) { alert("匯入解析失敗，請貼入完整的 { ... } 關卡物件！\n" + err.message); }
+    };
+
+    $("testResetBtn").onclick = () => resetSimState();
+    $("testPlayBtn").onclick = async () => {
+      resetSimState(); const tok = ++testToken; isTesting = true; const sleep = ms => new Promise(r => setTimeout(r, ms));
+      for (const seg of levelData.hintPattern) for (let i = 0; i < seg.count; i++) for (const act of seg.steps) {
+        if (tok !== testToken) return;
+        if (act === "turn_left" || act === "turn_right") { simHero.facing = turnDirection(simHero.facing, act); await sleep(220); }
+        else if (act === "attack") { simHero.slashTimer = 1; const m = simMonsters.find(mm => mm.alive && mm.x === simHero.x && mm.y === simHero.y); if (m) { m.hp--; if (m.hp <= 0) m.alive = false; } await sleep(340); }
+        else if (act === "open_chest") { const ch = simChests.find(cc => !cc.opened && cc.x === simHero.x && cc.y === simHero.y); if (ch) { ch.opened = true; ch.openAnim = 1; } await sleep(340); }
+        else if (act === "forward") {
+          const v = dirToVec(simHero.facing), nx = simHero.x + v.dx, ny = simHero.y + v.dy;
+          if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE || levelData.walls.has(`${nx},${ny}`)) { simHero.hurtTimer = 1; isTesting = false; return; }
+          simHero.x = nx; simHero.y = ny; await sleep(320);
+        }
+      }
+      isTesting = false;
+    };
+
+    // ===== 完整 D&D 繪圖 =====
+    function drawMonsterEyes(c, ox, oy, cell, p, s = "#fff") { c.fillStyle = s; c.beginPath(); c.arc(ox-cell*.09,oy,cell*.062,0,Math.PI*2); c.arc(ox+cell*.09,oy,cell*.062,0,Math.PI*2); c.fill(); c.fillStyle = p; c.beginPath(); c.arc(ox-cell*.09,oy,cell*.032,0,Math.PI*2); c.arc(ox+cell*.09,oy,cell*.032,0,Math.PI*2); c.fill(); }
+    function drawMonsterShape(c, type, cx, cy, cell, t) {
+      const OL = "#0f172a"; c.save(); c.translate(cx, cy); c.lineJoin = "round"; c.lineCap = "round"; c.strokeStyle = OL; c.lineWidth = Math.max(1.2, cell * .025);
+      switch (type) {
+        case "gelcube": { const w = Math.sin(t*4)*cell*.015; c.fillStyle="rgba(16,185,129,.82)"; c.strokeStyle="#6ee7b7"; c.beginPath(); c.roundRect(-cell*.27,-cell*.26+w,cell*.54,cell*.5,cell*.07); c.fill(); c.stroke(); c.fillStyle="rgba(255,255,255,.88)"; c.beginPath(); c.arc(-cell*.09,-cell*.04-w,cell*.065,0,Math.PI*2); c.fill(); c.fillStyle="#064e3b"; c.beginPath(); c.arc(-cell*.11,-cell*.04-w,cell*.018,0,Math.PI*2); c.arc(-cell*.07,-cell*.04-w,cell*.018,0,Math.PI*2); c.fill(); break; }
+        case "goblin": c.fillStyle="#65a30d"; c.beginPath(); c.moveTo(-cell*.18,-cell*.08); c.lineTo(-cell*.37,-cell*.18); c.lineTo(-cell*.2,cell*.03); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(cell*.18,-cell*.08); c.lineTo(cell*.37,-cell*.18); c.lineTo(cell*.2,cell*.03); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#84cc16"; c.beginPath(); c.arc(0,-cell*.06,cell*.21,0,Math.PI*2); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.09,cell,"#b91c1c","#fef08a"); break;
+        case "kobold": c.fillStyle="#c2410c"; c.beginPath(); c.ellipse(0,-cell*.06,cell*.21,cell*.17,0,0,Math.PI*2); c.fill(); c.stroke(); c.fillStyle="#fde68a"; c.beginPath(); c.moveTo(-cell*.12,-cell*.18); c.lineTo(-cell*.18,-cell*.31); c.lineTo(-cell*.05,-cell*.21); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(cell*.12,-cell*.18); c.lineTo(cell*.18,-cell*.31); c.lineTo(cell*.05,-cell*.21); c.closePath(); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.08,cell,"#7c2d12","#fde047"); break;
+        case "skeleton": c.fillStyle="#f1f5f9"; c.beginPath(); c.arc(0,-cell*.06,cell*.22,0,Math.PI*2); c.fill(); c.stroke(); c.fillRect(-cell*.1,cell*.08,cell*.2,cell*.1); c.fillStyle="#0f172a"; c.beginPath(); c.arc(-cell*.085,-cell*.06,cell*.058,0,Math.PI*2); c.arc(cell*.085,-cell*.06,cell*.058,0,Math.PI*2); c.fill(); c.fillStyle="#ef4444"; c.beginPath(); c.arc(-cell*.085,-cell*.06,cell*.025,0,Math.PI*2); c.arc(cell*.085,-cell*.06,cell*.025,0,Math.PI*2); c.fill(); break;
+        case "zombie": c.fillStyle="#4d7c0f"; c.beginPath(); c.roundRect(-cell*.22,-cell*.22,cell*.44,cell*.46,cell*.12); c.fill(); c.stroke(); c.fillStyle="#fde047"; c.beginPath(); c.arc(-cell*.09,-cell*.06,cell*.055,0,Math.PI*2); c.fill(); c.beginPath(); c.moveTo(cell*.04,-cell*.09); c.lineTo(cell*.14,-cell*.03); c.moveTo(cell*.14,-cell*.09); c.lineTo(cell*.04,-cell*.03); c.stroke(); break;
+        case "orc": c.fillStyle="#4d7c0f"; c.beginPath(); c.roundRect(-cell*.23,-cell*.22,cell*.46,cell*.46,cell*.13); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.06,cell,"#dc2626","#fef08a"); c.fillStyle="#fefce8"; c.beginPath(); c.moveTo(-cell*.12,cell*.12); c.lineTo(-cell*.08,0); c.lineTo(-cell*.04,cell*.12); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(cell*.04,cell*.12); c.lineTo(cell*.08,0); c.lineTo(cell*.12,cell*.12); c.closePath(); c.fill(); c.stroke(); break;
+        case "gnoll": c.fillStyle="#92400e"; c.beginPath(); c.ellipse(-cell*.18,-cell*.22,cell*.07,cell*.13,-.35,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.ellipse(cell*.18,-cell*.22,cell*.07,cell*.13,.35,0,Math.PI*2); c.fill(); c.stroke(); c.fillStyle="#b45309"; c.beginPath(); c.arc(0,0,cell*.24,0,Math.PI*2); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.04,cell,"#ef4444","#fef08a"); break;
+        case "mimic": { const ch=Math.abs(Math.sin(t*5))*cell*.04; c.fillStyle="#92400e"; c.beginPath(); c.roundRect(-cell*.26,0,cell*.52,cell*.24,cell*.05); c.fill(); c.stroke(); c.fillStyle="#1e1b4b"; c.fillRect(-cell*.22,-cell*.06-ch,cell*.44,cell*.1+ch); c.fillStyle="#b45309"; c.beginPath(); c.roundRect(-cell*.27,-cell*.22-ch,cell*.54,cell*.18,cell*.06); c.fill(); c.stroke(); c.fillStyle="#ef4444"; c.beginPath(); c.arc(-cell*.1,-cell*.02-ch*.5,cell*.04,0,Math.PI*2); c.arc(cell*.1,-cell*.02-ch*.5,cell*.04,0,Math.PI*2); c.fill(); break; }
+        case "gargoyle": { const wf=Math.sin(t*6)*cell*.04; c.fillStyle="#475569"; c.beginPath(); c.moveTo(-cell*.15,-cell*.02); c.lineTo(-cell*.36,-cell*.24-wf); c.lineTo(-cell*.24,cell*.1); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(cell*.15,-cell*.02); c.lineTo(cell*.36,-cell*.24-wf); c.lineTo(cell*.24,cell*.1); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#64748b"; c.beginPath(); c.roundRect(-cell*.22,-cell*.2,cell*.44,cell*.44,cell*.12); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.05,cell,"#f59e0b","#fef08a"); break; }
+        case "owlbear": c.fillStyle="#78350f"; c.beginPath(); c.arc(0,cell*.02,cell*.27,0,Math.PI*2); c.fill(); c.stroke(); c.fillStyle="#fef3c7"; c.beginPath(); c.ellipse(-cell*.08,-cell*.05,cell*.11,cell*.12,0,0,Math.PI*2); c.ellipse(cell*.08,-cell*.05,cell*.11,cell*.12,0,0,Math.PI*2); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.06,cell*.9,"#78350f","#fde047"); c.fillStyle="#f59e0b"; c.beginPath(); c.moveTo(-cell*.05,-cell*.01); c.lineTo(0,cell*.09); c.lineTo(cell*.05,-cell*.01); c.closePath(); c.fill(); c.stroke(); break;
+        case "displacer": { const sw=Math.sin(t*7)*cell*.06; c.strokeStyle="#1e1b4b"; c.lineWidth=Math.max(2.5,cell*.065); c.beginPath(); c.moveTo(-cell*.15,cell*.02); c.quadraticCurveTo(-cell*.32,-cell*.18+sw,-cell*.28,-cell*.3+sw); c.stroke(); c.beginPath(); c.moveTo(cell*.15,cell*.02); c.quadraticCurveTo(cell*.32,-cell*.18-sw,cell*.28,-cell*.3-sw); c.stroke(); c.strokeStyle=OL; c.lineWidth=Math.max(1.2,cell*.025); c.fillStyle="#312e81"; c.beginPath(); c.arc(0,0,cell*.23,0,Math.PI*2); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.04,cell,"#059669","#4ade80"); break; }
+        case "rustmonster": c.fillStyle="#ea580c"; c.beginPath(); c.ellipse(0,cell*.04,cell*.26,cell*.2,0,0,Math.PI*2); c.fill(); c.stroke(); drawMonsterEyes(c,0,cell*.03,cell*.9,"#0f172a","#fff"); break;
+        case "bugbear": c.fillStyle="#78350f"; c.beginPath(); c.arc(0,0,cell*.27,0,Math.PI*2); c.fill(); c.stroke(); c.fillStyle="#a16207"; c.beginPath(); c.ellipse(0,cell*.06,cell*.16,cell*.11,0,0,Math.PI*2); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.06,cell,"#dc2626","#fef08a"); break;
+        case "minotaur": c.fillStyle="#fef3c7"; c.beginPath(); c.moveTo(-cell*.15,-cell*.14); c.quadraticCurveTo(-cell*.34,-cell*.2,-cell*.28,-cell*.35); c.lineTo(-cell*.09,-cell*.18); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(cell*.15,-cell*.14); c.quadraticCurveTo(cell*.34,-cell*.2,cell*.28,-cell*.35); c.lineTo(cell*.09,-cell*.18); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#78350f"; c.beginPath(); c.roundRect(-cell*.22,-cell*.2,cell*.44,cell*.42,cell*.14); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.06,cell,"#ef4444","#fef08a"); break;
+        case "medusa": c.fillStyle="#86efac"; c.beginPath(); c.arc(0,cell*.02,cell*.21,0,Math.PI*2); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.02,cell,"#166534","#fde047"); break;
+        case "mindflayer": c.fillStyle="#312e81"; c.beginPath(); c.moveTo(-cell*.22,cell*.06); c.lineTo(-cell*.28,cell*.26); c.lineTo(cell*.28,cell*.26); c.lineTo(cell*.22,cell*.06); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#9333ea"; c.beginPath(); c.ellipse(0,-cell*.08,cell*.21,cell*.2,0,0,Math.PI*2); c.fill(); c.stroke(); c.fillStyle="#fff"; c.beginPath(); c.ellipse(-cell*.08,-cell*.1,cell*.055,cell*.035,-.2,0,Math.PI*2); c.ellipse(cell*.08,-cell*.1,cell*.055,cell*.035,.2,0,Math.PI*2); c.fill(); break;
+        case "beholder": { c.strokeStyle="#7e22ce"; c.lineWidth=Math.max(1.8,cell*.045); for(let i=0;i<6;i++){const a=-Math.PI*.9+(i*Math.PI*.8)/5,ex=Math.cos(a)*cell*.35,ey=Math.sin(a)*cell*.35;c.beginPath();c.moveTo(Math.cos(a)*cell*.18,Math.sin(a)*cell*.18);c.lineTo(ex,ey);c.stroke();c.fillStyle="#fef08a";c.beginPath();c.arc(ex,ey,cell*.042,0,Math.PI*2);c.fill();} c.strokeStyle=OL; c.lineWidth=Math.max(1.2,cell*.025); c.fillStyle="#9333ea"; c.beginPath(); c.arc(0,cell*.02,cell*.23,0,Math.PI*2); c.fill(); c.stroke(); c.fillStyle="#fff"; c.beginPath(); c.arc(0,-cell*.04,cell*.11,0,Math.PI*2); c.fill(); c.stroke(); c.fillStyle="#ef4444"; c.beginPath(); c.arc(0,-cell*.04,cell*.055,0,Math.PI*2); c.fill(); break; }
+        case "lich": c.fillStyle="#4c1d95"; c.beginPath(); c.moveTo(-cell*.24,cell*.24); c.lineTo(-cell*.18,-cell*.04); c.lineTo(cell*.18,-cell*.04); c.lineTo(cell*.24,cell*.24); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#e2e8f0"; c.beginPath(); c.arc(0,-cell*.06,cell*.18,0,Math.PI*2); c.fill(); c.stroke(); c.fillStyle="#fbbf24"; c.beginPath(); c.moveTo(-cell*.15,-cell*.2); c.lineTo(-cell*.17,-cell*.34); c.lineTo(0,-cell*.37); c.lineTo(cell*.17,-cell*.34); c.lineTo(cell*.15,-cell*.2); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#38bdf8"; c.beginPath(); c.arc(-cell*.07,-cell*.06,cell*.035,0,Math.PI*2); c.arc(cell*.07,-cell*.06,cell*.035,0,Math.PI*2); c.fill(); break;
+        case "reddragon": c.fillStyle="#dc2626"; c.beginPath(); c.roundRect(-cell*.24,-cell*.2,cell*.48,cell*.44,cell*.12); c.fill(); c.stroke(); c.fillStyle="#facc15"; c.beginPath(); c.moveTo(-cell*.16,-cell*.18); c.lineTo(-cell*.24,-cell*.36); c.lineTo(-cell*.06,-cell*.2); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(cell*.16,-cell*.18); c.lineTo(cell*.24,-cell*.36); c.lineTo(cell*.06,-cell*.2); c.closePath(); c.fill(); c.stroke(); drawMonsterEyes(c,0,-cell*.05,cell,"#7f1d1d","#fde047"); break;
+        case "balor": c.fillStyle="#7f1d1d"; c.beginPath(); c.roundRect(-cell*.25,-cell*.2,cell*.5,cell*.45,cell*.12); c.fill(); c.stroke(); c.fillStyle="#1e293b"; c.beginPath(); c.moveTo(-cell*.18,-cell*.18); c.lineTo(-cell*.28,-cell*.38); c.lineTo(-cell*.07,-cell*.2); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(cell*.18,-cell*.18); c.lineTo(cell*.28,-cell*.38); c.lineTo(cell*.07,-cell*.2); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#fde047"; c.beginPath(); c.arc(-cell*.09,-cell*.08,cell*.05,0,Math.PI*2); c.arc(cell*.09,-cell*.08,cell*.05,0,Math.PI*2); c.fill(); break;
+      }
+      c.restore();
+    }
+
+    function drawChest(ch, cell, t) {
+      if (ch.openAnim > 0) ch.openAnim = Math.max(0, ch.openAnim - .035);
+      const cx = (ch.x + .5) * cell, cy = (ch.y + .58) * cell, w = cell * .54, h = cell * .38;
+      ctx.save(); ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(cx, (ch.y + .82) * cell, cell * .26, cell * .08, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(cx-w/2,cy-h*.1,w,h*.68,5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#b45309";
+      if (ch.opened) { ctx.fillStyle = "#fef08a"; ctx.fillRect(cx-w*.42,cy-h*.24,w*.84,h*.18); ctx.fillStyle="#b45309"; ctx.beginPath(); ctx.roundRect(cx-w*.52,cy-h*.68,w*1.04,h*.44,6); ctx.fill(); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.roundRect(cx-w*.52,cy-h*.52,w*1.04,h*.46,6); ctx.fill(); ctx.stroke(); ctx.fillStyle="#fbbf24"; ctx.fillRect(cx-w*.52,cy-h*.14,w*1.04,4); ctx.beginPath(); ctx.roundRect(cx-5,cy-h*.2,10,11,2); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle="#fff"; ctx.strokeStyle="#0f172a"; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(cx-16,cy-cell*.42,32,15,7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#b45309"; ctx.font="900 10.5px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(`🪙${ch.coins}`,cx,cy-cell*.42+8);
+      ctx.restore();
+    }
+
+    function drawMysteryCloud(mc, cell, t) {
+      const cx = (mc.x + .5) * cell, cy = (mc.y + .52) * cell + Math.sin(t * 3.5 + mc.x * 1.7 + mc.y) * 2;
+      ctx.save();
+      const puffs = [[0,-.02,.25],[-.2,.04,.18],[.2,.04,.18],[-.13,-.15,.17],[.13,-.15,.17],[-.1,.15,.16],[.1,.15,.16]];
+      ctx.fillStyle = "#f1f5f9"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+      ctx.beginPath(); puffs.forEach(([ox,oy,r]) => { ctx.moveTo(cx+ox*cell+r*cell, cy+oy*cell); ctx.arc(cx+ox*cell, cy+oy*cell, r*cell, 0, Math.PI*2); }); ctx.stroke();
+      puffs.forEach(([ox,oy,r]) => { ctx.beginPath(); ctx.arc(cx+ox*cell, cy+oy*cell, r*cell, 0, Math.PI*2); ctx.fill(); });
+
+      if (mc.kind === "both") {
+        const qx = cx, qy = cy + cell * .09;
+        ctx.font = `900 ${Math.floor(cell * .38)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 4; ctx.strokeText("?", qx, qy);
+        const qg = ctx.createLinearGradient(qx - cell * .1, qy - cell * .15, qx + cell * .1, qy + cell * .15);
+        qg.addColorStop(0, "#fde047"); qg.addColorStop(.5, "#f472b6"); qg.addColorStop(1, "#38bdf8");
+        ctx.fillStyle = qg; ctx.fillText("?", qx, qy);
+
+        const br = cell * .145, by = cy - cell * .18;
+        const bx1 = cx - cell * .21, bx2 = cx + cell * .21;
+
+        ctx.fillStyle = "#1e1b2e"; ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bx1, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        drawMonsterShape(ctx, levelData.monsterType, bx1, by + 1, cell * .4, t);
+
+        ctx.fillStyle = "#1e1b2e"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bx2, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#92400e"; ctx.beginPath(); ctx.roundRect(bx2 - br * .55, by - br * .1, br * 1.1, br * .62, 2); ctx.fill();
+        ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.roundRect(bx2 - br * .6, by - br * .48, br * 1.2, br * .42, 2); ctx.fill();
+
+        ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.font = "900 10px sans-serif";
+        const lbl = `❤️${mc.hp} 🪙${mc.coins}`;
+        ctx.strokeText(lbl, cx, cy + cell * .29); ctx.fillText(lbl, cx, cy + cell * .29);
+      } else {
+        const qx = cx - cell * .06, qy = cy + cell * .04;
+        ctx.font = `900 ${Math.floor(cell * .48)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 4.5; ctx.strokeText("?", qx, qy);
+        ctx.fillStyle = mc.kind === "chest" ? "#f59e0b" : "#38bdf8"; ctx.fillText("?", qx, qy);
+        const bx = cx + cell * .21, by = cy - cell * .19, br = cell * .16;
+        ctx.fillStyle = "#1e1b2e"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (mc.kind === "monster") drawMonsterShape(ctx, levelData.monsterType, bx, by + 1, cell * .44, t);
+        else { ctx.fillStyle="#92400e"; ctx.beginPath(); ctx.roundRect(bx-br*.55,by-br*.1,br*1.1,br*.62,2); ctx.fill(); ctx.fillStyle="#fbbf24"; ctx.beginPath(); ctx.roundRect(bx-br*.6,by-br*.48,br*1.2,br*.42,2); ctx.fill(); }
+        ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.font = "900 10.5px sans-serif";
+        const lbl = mc.kind === "monster" ? `❤️${mc.hp}` : `🪙${mc.coins}`;
+        ctx.strokeText(lbl, cx, cy + cell * .28); ctx.fillText(lbl, cx, cy + cell * .28);
+      }
+      ctx.restore();
+    }
+
+    function drawLoop(ts) {
+      const t = ts / 1000, cell = canvas.width / GRID_SIZE;
+      simHero.renderX += (simHero.x - simHero.renderX) * .28; simHero.renderY += (simHero.y - simHero.renderY) * .28;
+      if (simHero.slashTimer > 0) simHero.slashTimer = Math.max(0, simHero.slashTimer - .05);
+      if (simHero.hurtTimer > 0) simHero.hurtTimer = Math.max(0, simHero.hurtTimer - .04);
+
+      for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+        ctx.fillStyle = (x + y) % 2 === 0 ? "#433e56" : "#373248"; ctx.fillRect(x * cell, y * cell, cell, cell);
+        ctx.strokeStyle = "rgba(15,23,42,.55)"; ctx.lineWidth = 2; ctx.strokeRect(x * cell, y * cell, cell, cell);
+      }
+
+      // 純裝飾性岩漿與尖刺
+      levelData.lava.forEach(k => { const [x, y] = k.split(",").map(Number); ctx.fillStyle="#1c1917"; ctx.fillRect(x*cell+8,y*cell+8,cell-16,cell-16); ctx.fillStyle="#f97316"; ctx.fillRect(x*cell+14,y*cell+14,cell-28,cell-28); ctx.fillStyle="#fde047"; ctx.beginPath(); ctx.arc((x+.5)*cell,(y+.5)*cell,6+Math.sin(t*5+x)*2,0,Math.PI*2); ctx.fill(); });
+      levelData.spikes.forEach(k => { const [x, y] = k.split(",").map(Number); ctx.fillStyle="#1e293b"; ctx.fillRect(x*cell+8,y*cell+8,cell-16,cell-16); ctx.fillStyle="#e2e8f0"; ctx.strokeStyle="#0f172a"; ctx.lineWidth=1.5; for(const rx of [.3,.5,.7])for(const ry of [.42,.72]){const px=(x+rx)*cell,py=(y+ry)*cell;ctx.beginPath();ctx.moveTo(px-6,py);ctx.lineTo(px,py-14);ctx.lineTo(px+6,py);ctx.closePath();ctx.fill();ctx.stroke();} });
+
+      levelData.walls.forEach(k => { const [x, y] = k.split(",").map(Number); ctx.fillStyle="#1e293b"; ctx.beginPath(); ctx.roundRect(x*cell+5,y*cell+5,cell-10,cell-10,8); ctx.fill(); ctx.fillStyle="#64748b"; ctx.beginPath(); ctx.roundRect(x*cell+8,y*cell+7,cell-16,cell-18,6); ctx.fill(); });
+
+      const sx = (levelData.start.x + .5) * cell, sy = (levelData.start.y + .5) * cell;
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx, sy, cell * .34, 0, Math.PI * 2); ctx.stroke();
+      const gx = (levelData.goal.x + .5) * cell, gy = (levelData.goal.y + .5) * cell;
+      ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.roundRect(gx-cell*.3,gy-cell*.25,cell*.6,cell*.52,8); ctx.fill();
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(gx, gy + 4, cell * .16, 0, Math.PI * 2); ctx.fill();
+
+      // 寶箱與怪物
+      const chestsToDraw = isTesting ? simChests : levelData.chests;
+      chestsToDraw.forEach(c => drawChest(c, cell, t));
+
+      const monsToDraw = isTesting ? simMonsters.filter(m => m.alive) : levelData.monsters;
+      monsToDraw.forEach(m => {
+        const cx = (m.x + .5) * cell, cy = (m.y + .54) * cell - Math.abs(Math.sin(t * 4 + m.x)) * 3;
+        drawMonsterShape(ctx, levelData.monsterType, cx, cy, cell, t);
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(cx-16,cy-cell*.38,32,15,7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ef4444"; ctx.font = "900 10.5px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(`❤️${m.hp}`, cx, cy - cell * .38 + 8);
+      });
+
+      // 未測試時顯示問號雲（測試時直接顯示展開後的內容）
+      if (!isTesting) {
+        levelData.mysteryMonsters.forEach(m => drawMysteryCloud({ kind: "monster", ...m }, cell, t));
+        levelData.mysteryChests.forEach(c => drawMysteryCloud({ kind: "chest", ...c }, cell, t));
+        levelData.mysteryBoth.forEach(b => drawMysteryCloud({ kind: "both", ...b }, cell, t));
+      }
+
+      if (window.HeroCharacter && typeof window.HeroCharacter.draw === "function") {
+        window.HeroCharacter.draw(ctx, (simHero.renderX + .5) * cell, (simHero.renderY + .52) * cell, cell, t, 1.0, simHero.hurtTimer, simHero.slashTimer, false, simHero.facing, 1);
+      }
+
+      if ($("showHintChk").checked) {
+        let cx = levelData.start.x, cy = levelData.start.y, cf = levelData.start.facing;
+        levelData.hintPattern.forEach(seg => {
+          const pts = [{ x: cx, y: cy }];
+          for (let i = 0; i < seg.count; i++) seg.steps.forEach(a => {
+            if (a === "forward") { const v = dirToVec(cf); cx += v.dx; cy += v.dy; pts.push({ x: cx, y: cy }); }
+            else if (a === "turn_left" || a === "turn_right") cf = turnDirection(cf, a);
+          });
+          if (pts.length > 1) {
+            ctx.save(); ctx.strokeStyle = seg.color || "#fde047"; ctx.lineWidth = 4; ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.moveTo((pts[0].x + .5) * cell, (pts[0].y + .5) * cell);
+            for (let k = 1; k < pts.length; k++) ctx.lineTo((pts[k].x + .5) * cell, (pts[k].y + .5) * cell);
+            ctx.stroke(); ctx.restore();
+          }
+        });
+      }
+
+      if (hoverTile) { ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.strokeRect(hoverTile.x * cell + 2, hoverTile.y * cell + 2, cell - 4, cell - 4); }
+      requestAnimationFrame(drawLoop);
+    }
+
+    syncUIInputs(); resetSimState(); refreshAll(); requestAnimationFrame(drawLoop);
+  </script>
+</body>
+</html>
